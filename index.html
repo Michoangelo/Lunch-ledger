@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lunch Ledger</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ob:#1d1d1f;--ink:#1d1d1f;--mute:#777;--acc:#deff0a;--line:#e4e2dc}
+@media(prefers-color-scheme:dark){:root{--bg:#161616;--card:#222;--ob:#deff0a;--ink:#eee;--mute:#999;--acc:#deff0a;--line:#333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,system-ui,sans-serif;padding:12px;max-width:640px;margin:auto}
+h1{font-size:20px;margin:8px 0}h2{font-size:15px;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input,select,textarea,button{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{background:var(--acc);color:#111;border:0;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ob)}
+button.sm{width:auto;padding:5px 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;user-select:none}
+.chip.on{background:var(--acc);color:#111;border-color:var(--ob)}
+.pp{display:flex;align-items:center;gap:8px;margin:4px 0}.pp span{flex:1}.pp input{width:90px}
+.meal{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}.meal:last-child{border:0}
+.mute{color:var(--mute);font-size:13px}pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid var(--line)}
+</style></head><body>
+<h1>🍜 Lunch Ledger</h1>
+
+<div class="card"><h2>New meal</h2>
+<div class="row"><div><label>Date</label><input type="date" id="date"></div>
+<div><label>Place</label><input id="place" placeholder="e.g. Tea restaurant"></div></div>
+<div class="row"><div><label>Amount</label><input id="amount" type="number" inputmode="decimal" step="0.01"></div>
+<div><label>Currency</label><select id="cur"></select></div>
+<div><label>Tip/service %</label><input id="tip" type="number" inputmode="decimal" value="0"></div></div>
+<div class="row"><div><label>Paid by</label><select id="payer"></select></div>
+<div><label>Split type</label><select id="mode"><option value="equal">Equal</option><option value="percent">Percent</option><option value="exact">Exact amounts</option></select></div></div>
+<label>Who shared it (tap)</label><div class="chips" id="chips"></div>
+<div id="custom"></div>
+<label>Note (optional)</label><input id="note">
+<div style="margin-top:10px"><button id="add">Add meal</button></div>
+</div>
+
+<div class="card"><h2>People</h2>
+<div class="row"><input id="newname" placeholder="Add friend name"><select id="newcur"></select><button class="sm" id="addp" style="flex:0 0 70px">Add</button></div>
+<div class="mute">Currency = how that friend wants to see what they owe. "Me" is always the first person.</div>
+<div id="plist"></div></div>
+
+<div class="card"><h2>Balances vs me (unsettled)</h2>
+<div class="row"><div><label>Base currency for rates</label><select id="base"></select></div>
+<div><label>Month filter (my spending)</label><input type="month" id="month"></div></div>
+<label>Settle month</label><select id="balmonth"></select>
+<div id="bal"></div>
+<label>Message to copy</label><pre id="msg"></pre>
+<div class="row"><button id="copy">Copy text</button><button class="ghost" id="settle">Mark month settled</button></div></div>
+
+<div class="card"><h2>My lunch spending</h2><div id="mine"></div></div>
+
+<div class="card"><h2>Exchange rates</h2>
+<div class="mute">1 unit of currency = ? MOP. Defaults are rough; edit to match your bank or card rate.</div>
+<div id="rates"></div></div>
+
+<div class="card"><h2>Meals</h2><div class="row" style="margin-bottom:8px"><button class="ghost" id="tabM">By month</button><button class="ghost" id="tabA">All</button></div><div id="meals"></div>
+<div class="row" style="margin-top:8px"><button class="ghost" id="export">Export backup</button><button class="ghost" id="import">Import backup</button></div></div>
+
+<script>
+const CURS=["MOP","CNY","HKD","USD","JPY","TWD","KRW","EUR","GBP","SGD","THB"];
+const DEF_RATES={MOP:1,CNY:1.11,HKD:1.03,USD:8.05,JPY:0.052,TWD:0.25,KRW:0.0058,EUR:9.4,GBP:10.9,SGD:6.0,THB:0.23};
+const $=id=>document.getElementById(id);
+let S=JSON.parse(localStorage.getItem("lunchLedger")||"null")||{people:[{n:"Me",c:"MOP"}],meals:[],rates:{...DEF_RATES},base:"MOP"};
+const save=()=>localStorage.setItem("lunchLedger",JSON.stringify(S));
+const rt=c=>S.rates[c]||1;
+const conv=(a,from,to)=>a*rt(from)/rt(to);
+const f=(n,d=2)=>(Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+let sel=new Set(),cust={};
+
+function opts(el,arr,val){el.innerHTML=arr.map(x=>`<option${x===val?" selected":""}>${x}</option>`).join("")}
+function shares(m){
+  const tot=m.amount*(1+m.tip/100),out={};
+  if(m.mode==="equal"){m.who.forEach(p=>out[p]=tot/m.who.length)}
+  else if(m.mode==="percent"){const s=m.who.reduce((a,p)=>a+(+m.cust[p]||0),0)||1;m.who.forEach(p=>out[p]=tot*(+m.cust[p]||0)/s)}
+  else{const s=m.who.reduce((a,p)=>a+(+m.cust[p]||0),0)||1;m.who.forEach(p=>out[p]=tot*(+m.cust[p]||0)/s)}
+  return out;
+}
+function renderForm(){
+  const names=S.people.map(p=>p.n);
+  const pv=$("payer").value||"Me";
+  opts($("payer"),names,names.includes(pv)?pv:"Me");
+  $("chips").innerHTML=names.map(n=>`<div class="chip${sel.has(n)?" on":""}" data-n="${n}">${n}</div>`).join("");
+  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const n=c.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);renderForm()});
+  const mode=$("mode").value;
+  $("custom").innerHTML=mode==="equal"?"":[...sel].map(n=>`<div class="pp"><span>${n}</span><input type="number" inputmode="decimal" data-n="${n}" value="${cust[n]||""}" placeholder="${mode==="percent"?"%":"amt"}"></div>`).join("");
+  document.querySelectorAll("#custom input").forEach(i=>i.oninput=()=>cust[i.dataset.n]=i.value);
+}
+function render(){
+  opts($("cur"),CURS,$("cur").value||"MOP");opts($("newcur"),CURS,"MOP");opts($("base"),CURS,S.base);
+  renderForm();
+  $("plist").innerHTML=S.people.map((p,i)=>`<div class="pp"><span>${p.n}</span><select data-i="${i}" class="pc">${CURS.map(c=>`<option${c===p.c?" selected":""}>${c}</option>`).join("")}</select>${i?`<button class="sm ghost" data-d="${i}">✕</button>`:""}</div>`).join("");
+  document.querySelectorAll(".pc").forEach(s=>s.onchange=()=>{S.people[s.dataset.i].c=s.value;save();render()});
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.people.splice(b.dataset.d,1);save();render()});
+  $("rates").innerHTML=CURS.filter(c=>c!=="MOP").map(c=>`<div class="pp"><span>1 ${c} =</span><input type="number" step="any" data-c="${c}" value="${S.rates[c]}"> MOP</div>`).join("");
+  document.querySelectorAll("#rates input").forEach(i=>i.onchange=()=>{S.rates[i.dataset.c]=+i.value||1;save();render()});
+  balances();mine();
+  renderMeals();
+}
+
+let mealView=localStorage.getItem("llView")||"month";
+function mealRow(m){return `<div class="meal"><b>${m.place||"Meal"}</b> · ${m.date} ${m.settled?"✅":""}${m.sp&&Object.keys(m.sp).length?` <span class="mute">(paid: ${Object.keys(m.sp).join(", ")})</span>`:""}<br>${f(m.amount)} ${m.cur}${m.tip?` +${m.tip}%`:""} · paid by ${m.payer} · ${m.mode} · ${m.who.join(", ")}<br><button class="sm ghost" data-x="${m.id}">Delete</button></div>`}
+function renderMeals(){
+  $("tabM").style.opacity=mealView==="month"?1:.5;$("tabA").style.opacity=mealView==="all"?1:.5;
+  const list=[...S.meals].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  let out="";
+  if(!list.length)out='<div class="mute">No meals yet.</div>';
+  else if(mealView==="all")out=list.map(mealRow).join("");
+  else{
+    const g={};list.forEach(m=>{const k=m.date.slice(0,7)||"No date";(g[k]=g[k]||[]).push(m)});
+    const years={};Object.keys(g).sort().reverse().forEach(k=>(years[k.slice(0,4)]=years[k.slice(0,4)]||[]).push(k));
+    const cm=new Date().toISOString().slice(0,7);
+    for(const y in years){
+      out+=`<h2 style="margin-top:12px">${y}</h2>`;
+      years[y].forEach(k=>{
+        let tot=0,my=0;g[k].forEach(m=>{tot+=conv(m.amount*(1+m.tip/100),m.cur,S.base);my+=conv(shares(m).Me||0,m.cur,S.base)});
+        out+=`<details${k===cm?" open":""}><summary style="cursor:pointer;padding:6px 0"><b>${k}</b> · ${g[k].length} meals · total ${f(tot)} ${S.base} · mine ${f(my)}</summary>${g[k].map(mealRow).join("")}<button class="sm ghost" data-sm="${k}" style="margin:6px 0">${g[k].every(m=>m.settled)?"Reopen month":"Settle this month"}</button></details>`;
+      });
+    }
+  }
+  $("meals").innerHTML=out;
+  document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{const k=b.dataset.sm,ms=S.meals.filter(m=>m.date.slice(0,7)===k),v=!ms.every(m=>m.settled);ms.forEach(m=>{m.settled=v;if(!v)m.sp={}});save();render()});
+  document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{S.meals=S.meals.filter(m=>m.id!=b.dataset.x);save();render()});
+}
+let balMonth="all";
+function balances(){
+  const pair={};
+  const ms=[...new Set(S.meals.filter(m=>!m.settled).map(m=>m.date.slice(0,7)))].sort().reverse();
+  if(balMonth!=="all"&&!ms.includes(balMonth))balMonth="all";
+  $("balmonth").innerHTML=`<option value="all">All unsettled months</option>`+ms.map(k=>`<option value="${k}"${k===balMonth?" selected":""}>${k}</option>`).join("");
+  $("balmonth").onchange=()=>{balMonth=$("balmonth").value;balances()};
+  $("settle").textContent=balMonth==="all"?"Mark all settled":`Mark ${balMonth} settled`;
+  S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)).forEach(m=>{
+    const sh=shares(m);
+    const ok=p=>!(m.sp&&m.sp[p]);
+    if(m.payer==="Me"){for(const p in sh)if(p!=="Me"&&ok(p))(pair[p]=pair[p]||{})[m.cur]=((pair[p]||{})[m.cur]||0)+sh[p]}
+    else if(sh.Me!==undefined&&ok(m.payer)){(pair[m.payer]=pair[m.payer]||{})[m.cur]=((pair[m.payer]||{})[m.cur]||0)-sh.Me}
+  });
+  let rows="",msg=[`Lunch balances – ${balMonth==="all"?"all unsettled":balMonth}`];
+  S.people.filter(p=>p.n!=="Me").forEach(p=>{
+    const d=pair[p.n];if(!d)return;
+    let net=0;for(const c in d)net+=conv(d[c],c,"MOP");
+    const inP=conv(net,"MOP",p.c),inB=conv(net,"MOP",S.base);
+    const txt=net>=0?`${p.n} owes you ${f(inP)} ${p.c}`:`You owe ${p.n} ${f(-inP)} ${p.c}`;
+    rows+=`<tr><td>${p.n}</td><td>${net>=0?"owes me":"I owe"}</td><td>${f(Math.abs(inP))} ${p.c}</td><td class="mute">${f(Math.abs(inB))} ${S.base}</td><td><button class="sm ghost" data-sp="${p.n}">Settled</button></td></tr>`;
+    msg.push(`${txt} (≈ ${f(Math.abs(net))} MOP)`);
+  });
+  $("bal").innerHTML=rows?`<table><tr><th>Friend</th><th></th><th>In their currency</th><th>Base</th><th></th></tr>${rows}</table>`:'<div class="mute">All settled 🎉</div>';
+  $("msg").textContent=rows?msg.join("\n"):"Nothing outstanding.";
+  document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{const n=b.dataset.sp,lab=balMonth==="all"?"all unsettled months":balMonth;if(!confirm("Mark "+n+" as paid for "+lab+"?"))return;S.meals.forEach(m=>{if(!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)&&(m.payer===n||m.who.includes(n))){(m.sp=m.sp||{})[n]=true}});save();render()});
+}
+function mine(){
+  const mo=$("month").value;let tot=0,n=0,by={};
+  S.meals.filter(m=>!mo||m.date.slice(0,7)===mo).forEach(m=>{const s=shares(m).Me;if(s){tot+=conv(s,m.cur,S.base);n++;by[m.place||"Meal"]=1}});
+  $("mine").innerHTML=`<b>${f(tot)} ${S.base}</b> across ${n} meals${n?` · avg ${f(tot/n)} ${S.base}`:""}`;
+}
+$("date").value=new Date().toISOString().slice(0,10);
+$("mode").onchange=renderForm;
+$("tabM").onclick=()=>{mealView="month";localStorage.setItem("llView",mealView);renderMeals()};
+$("tabA").onclick=()=>{mealView="all";localStorage.setItem("llView",mealView);renderMeals()};
+$("base").onchange=()=>{S.base=$("base").value;save();render()};
+$("month").onchange=mine;
+$("addp").onclick=()=>{const n=$("newname").value.trim();if(!n||S.people.some(p=>p.n===n))return;S.people.push({n,c:$("newcur").value});$("newname").value="";save();render()};
+$("add").onclick=()=>{
+  const amount=+$("amount").value;if(!amount||!sel.size){alert("Enter an amount and tap who shared.");return}
+  S.meals.push({id:Date.now(),date:$("date").value,place:$("place").value,amount,cur:$("cur").value,tip:+$("tip").value||0,payer:$("payer").value,mode:$("mode").value,who:[...sel],cust:{...cust},note:$("note").value,settled:false});
+  $("amount").value="";$("place").value="";$("note").value="";cust={};save();render();
+};
+$("copy").onclick=()=>{navigator.clipboard.writeText($("msg").textContent);$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy text",1200)};
+$("settle").onclick=()=>{const lab=balMonth==="all"?"all unsettled meals":balMonth;if(confirm("Mark "+lab+" as settled?")){S.meals.forEach(m=>{if(balMonth==="all"||m.date.slice(0,7)===balMonth)m.settled=true});save();render()}};
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="lunch-ledger-backup.json";a.click()};
+$("import").onclick=()=>{const i=document.createElement("input");i.type="file";i.onchange=()=>i.files[0].text().then(t=>{S=JSON.parse(t);save();render()});i.click()};
+sel.add("Me");render();
+</script></body></html>
