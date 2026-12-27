@@ -119,8 +119,10 @@ function mealInfo(m){
     if(p==="Me")st=m.payer==="Me"?"(my share)":(done?"✅ paid":`you owe ${m.payer}`);
     else if(p===m.payer)st="paid the bill";
     else if(m.payer==="Me")st=(m.settled||(m.sp&&m.sp[p]))?"✅ paid":"owes you";
-    lines.push(`${p}  ${f(inP)} ${pc}`+(pc!=="MOP"?`  ≈ ${f(mop)} MOP`:"")+(st?`   ${st}`:""));
+    lines.push(`${p}  ${f(amt)} ${m.cur}`+(pc!==m.cur?`  ≈ ${f(inP)} ${pc}`:"")+(st?`   ${st}`:""));
   });
+  const cs=[...new Set([m.cur,...m.who.map(p=>(S.people.find(x=>x.n===p)||{}).c||m.cur)])].filter(c=>c!=="MOP");
+  if(cs.length)lines.push("","Rate: "+cs.map(c=>`1 ${c} = ${f(rt(c),rt(c)<0.1?4:2)} MOP`).join(" · "));
   return {head,bill,sub,lines,note:m.note};
 }
 function mealText(m){const i=mealInfo(m);return [i.head,i.bill,i.sub,"",...i.lines].concat(i.note?["","Note: "+i.note]:[]).join("\n")}
