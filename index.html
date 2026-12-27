@@ -3,26 +3,68 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lunch Ledger</title>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ob:#1d1d1f;--ink:#1d1d1f;--mute:#777;--acc:#deff0a;--line:#e4e2dc}
-@media(prefers-color-scheme:dark){:root{--bg:#161616;--card:#222;--ob:#deff0a;--ink:#eee;--mute:#999;--acc:#deff0a;--line:#333}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,system-ui,sans-serif;padding:12px;max-width:640px;margin:auto}
-h1{font-size:20px;margin:8px 0}h2{font-size:15px;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
-input,select,textarea,button{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.row{display:flex;gap:8px}.row>*{flex:1}
-button{background:var(--acc);color:#111;border:0;font-weight:600;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ob)}
-button.sm{width:auto;padding:5px 10px;font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;user-select:none}
-.chip.on{background:var(--acc);color:#111;border-color:var(--ob)}
-.pp{display:flex;align-items:center;gap:8px;margin:4px 0}.pp span{flex:1}.pp input{width:90px}
-.meal{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}.meal:last-child{border:0}
-.mute{color:var(--mute);font-size:13px}pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;text-align:left;border-bottom:1px solid var(--line)}
+:root{color-scheme:light dark;--bg:#f4f3ee;--card:#fff;--card2:#f4f3ee;--ob:#1d1d1f;--ink:#111;--mute:#6b6b72;--acc:#deff0a;--line:#dedbd2;--blob:.28;--shadow:0 10px 30px #0000000f}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0d;--card:#16161a;--card2:#1e1e24;--ob:#4a4a55;--ink:#f4f4f5;--mute:#9a9aa5;--line:#2a2a31;--blob:.32;--shadow:0 20px 50px #0008}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;padding:16px 16px calc(40px + env(safe-area-inset-bottom));max-width:560px;overflow-x:hidden;position:relative}
+.blob{position:fixed;width:360px;height:360px;border-radius:50%;filter:blur(90px);opacity:var(--blob);z-index:-1;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.b1{background:#deff0a;top:-130px;right:-140px}
+.b2{background:#6a5cff;bottom:-170px;left:-170px;animation-delay:-6s;opacity:calc(var(--blob) * .8)}
+@keyframes drift{to{transform:translate(-60px,80px) scale(1.2)}}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 4px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.logo i{width:15px;height:15px;background:var(--acc);border:1.5px solid var(--ob);border-radius:4px;display:inline-block;animation:spin 6s linear infinite}
+@keyframes spin{50%{transform:rotate(90deg) scale(.8);border-radius:50%}100%{transform:rotate(180deg)}}
+.pill{font-size:12px;font-weight:600;border:1.5px solid var(--ob);padding:5px 11px;border-radius:99px;display:inline-flex;gap:6px;align-items:center}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);border:1px solid var(--ob);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #deff0aaa}100%{box-shadow:0 0 0 10px #deff0a00}}
+h2{font-size:12px;margin:0 0 12px;color:var(--mute);text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.show{opacity:1;transform:none}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:12px 0 5px}
+input,select,textarea,button{font:inherit;padding:12px 13px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);width:100%;transition:border-color .2s,box-shadow .2s,transform .15s cubic-bezier(.3,1.6,.5,1)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ob);box-shadow:0 0 0 4px #deff0a66}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+button{position:relative;overflow:hidden;background:var(--acc);color:#111;border:0;font-weight:700;cursor:pointer;box-shadow:0 6px 22px #deff0a33}
+button:active{transform:scale(.94)}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ob);box-shadow:none}
+button.ghost:active{border-color:var(--ink)}
+button.sm{width:auto;padding:7px 13px;font-size:13px;border-radius:12px}
+#add:before,#copy:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fffa 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.4s 1s infinite;pointer-events:none}
+@keyframes shine{40%,100%{transform:translateX(120%)}}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.seg{display:flex;position:relative;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;height:48px}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(33.333% - 2.67px);background:var(--acc);border:1px solid var(--ob);border-radius:10px;transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.seg .segb{position:relative;z-index:1;flex:1;background:none;box-shadow:none;border:0;padding:0;color:var(--mute);font-size:14px;font-weight:600;border-radius:10px;transition:color .3s}
+.seg .segb.on{color:#111}
+.seg .segb:before{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card2);border-radius:99px;padding:8px 15px;cursor:pointer;user-select:none;font-weight:600;transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .2s}
+.chip:active{transform:scale(.92)}
+.chip.on{background:var(--acc);color:#111;border-color:var(--ob);animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{50%{transform:scale(1.12)}}
+.pp{display:flex;align-items:center;gap:8px;margin:6px 0}.pp span{flex:1}.pp input,.pp select{width:100px}
+.mute{color:var(--mute);font-size:13px;line-height:1.45}
+details>summary{list-style:none;cursor:pointer;position:relative;padding-right:24px}
+details>summary::-webkit-details-marker{display:none}
+details>summary:after{content:"";position:absolute;right:4px;top:.5em;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .3s}
+details[open]>summary:after{transform:rotate(-135deg)}
+details[open]>:not(summary){animation:slide .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{opacity:0;transform:translateY(-8px)}}
+.meal{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:13px 15px;margin:8px 0;font-size:14px;transition:transform .2s,border-color .2s}
+.meal:active{transform:scale(.985)}
+.meal[open]{border-color:var(--ob)}
+.meal .row{margin-top:8px}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);padding:12px;border-radius:14px;font-size:13.5px;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;text-align:left;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+#mine b{font-size:30px;letter-spacing:-.03em}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
-<h1>🍜 Lunch Ledger</h1>
+<div class="blob b1"></div><div class="blob b2"></div>
+<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">Local only</span></header>
 
 <div class="card"><h2>New meal</h2>
 <div class="row"><div><label>Date</label><input type="date" id="date"></div>
@@ -31,7 +73,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;t
 <div><label>Currency</label><select id="cur"></select></div>
 <div><label>Tip/service %</label><input id="tip" type="number" inputmode="decimal" value="0"></div></div>
 <div class="row"><div><label>Paid by</label><select id="payer"></select></div>
-<div><label>Split type</label><select id="mode"><option value="equal">Equal</option><option value="percent">Percent</option><option value="exact">Exact amounts</option></select></div></div>
+<div><label>Split type</label><div class="seg" id="seg"><span class="thumb"></span><button type="button" class="segb" data-m="equal">Equal</button><button type="button" class="segb" data-m="percent">Percent</button><button type="button" class="segb" data-m="exact">Exact</button></div><select id="mode" hidden><option value="equal">Equal</option><option value="percent">Percent</option><option value="exact">Exact amounts</option></select></div></div>
 <label>Who shared it (tap)</label><div class="chips" id="chips"></div>
 <div id="custom"></div>
 <label>Note (optional)</label><input id="note">
@@ -206,4 +248,18 @@ $("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createOb
 $("import").onclick=()=>{const i=document.createElement("input");i.type="file";i.onchange=()=>i.files[0].text().then(t=>{S=JSON.parse(t);save();render()});i.click()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("amount").value&&!$("place").value)$("date").value=today()});
 sel.add("Me");render();
+
+(function(){
+ document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||b.classList.contains("segb"))return;
+  const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),el=document.createElement("span");
+  el.className="ripple";el.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";
+  b.appendChild(el);setTimeout(()=>el.remove(),600)});
+ const seg=$("seg"),sb=[...seg.querySelectorAll(".segb")],th=seg.querySelector(".thumb");
+ function syncSeg(){const i=Math.max(0,["equal","percent","exact"].indexOf($("mode").value));sb.forEach((x,j)=>x.classList.toggle("on",i===j));th.style.transform="translateX("+(i*100)+"%)"}
+ sb.forEach(b=>b.onclick=()=>{$("mode").value=b.dataset.m;renderForm()});
+ const _rf=renderForm;renderForm=function(){_rf();syncSeg()};
+ syncSeg();
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");io.unobserve(e.target)}}),{threshold:.08});
+ document.querySelectorAll(".card").forEach((c,i)=>{c.classList.add("reveal");c.style.transitionDelay=Math.min(i,3)*70+"ms";io.observe(c)});
+})();
 </script></body></html>
