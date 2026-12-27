@@ -27,7 +27,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;t
 <div class="card"><h2>New meal</h2>
 <div class="row"><div><label>Date</label><input type="date" id="date"></div>
 <div><label>Place</label><input id="place" placeholder="e.g. Tea restaurant"></div></div>
-<div class="row"><div><label>Amount</label><input id="amount" type="number" inputmode="decimal" step="0.01"></div>
+<div class="row"><div><label>Amount</label><input id="amount" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 23+4+6"></div>
 <div><label>Currency</label><select id="cur"></select></div>
 <div><label>Tip/service %</label><input id="tip" type="number" inputmode="decimal" value="0"></div></div>
 <div class="row"><div><label>Paid by</label><select id="payer"></select></div>
@@ -64,6 +64,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;t
 const CURS=["MOP","CNY","HKD","USD","JPY","TWD","KRW","EUR","GBP","SGD","THB"];
 const DEF_RATES={MOP:1,CNY:1.11,HKD:1.03,USD:8.05,JPY:0.052,TWD:0.25,KRW:0.0058,EUR:9.4,GBP:10.9,SGD:6.0,THB:0.23};
 const $=id=>document.getElementById(id);
+function ev(s){s=String(s==null?"":s).replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,"").trim();if(!s)return 0;if(!/^[0-9+\-*\/().\s]+$/.test(s))return NaN;try{const v=Function('"use strict";return ('+s+')')();return isFinite(v)?v:NaN}catch(e){return NaN}}
+function settle(i){const v=ev(i.value);if(i.value.trim()&&!isNaN(v))i.value=Math.round(v*100)/100;return i.value}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S=JSON.parse(localStorage.getItem("lunchLedger")||"null")||{people:[{n:"Me",c:"MOP"}],meals:[],rates:{...DEF_RATES},base:"MOP"};
 const save=()=>localStorage.setItem("lunchLedger",JSON.stringify(S));
@@ -76,8 +78,8 @@ function opts(el,arr,val){el.innerHTML=arr.map(x=>`<option${x===val?" selected":
 function shares(m){
   const tot=m.amount*(1+m.tip/100),out={};
   if(m.mode==="equal"){m.who.forEach(p=>out[p]=tot/m.who.length)}
-  else if(m.mode==="percent"){const s=m.who.reduce((a,p)=>a+(+m.cust[p]||0),0)||1;m.who.forEach(p=>out[p]=tot*(+m.cust[p]||0)/s)}
-  else{const s=m.who.reduce((a,p)=>a+(+m.cust[p]||0),0)||1;m.who.forEach(p=>out[p]=tot*(+m.cust[p]||0)/s)}
+  else if(m.mode==="percent"){const s=m.who.reduce((a,p)=>a+(ev(m.cust[p])||0),0)||1;m.who.forEach(p=>out[p]=tot*(ev(m.cust[p])||0)/s)}
+  else{const s=m.who.reduce((a,p)=>a+(ev(m.cust[p])||0),0)||1;m.who.forEach(p=>out[p]=tot*(ev(m.cust[p])||0)/s)}
   return out;
 }
 function renderForm(){
@@ -87,8 +89,8 @@ function renderForm(){
   $("chips").innerHTML=names.map(n=>`<div class="chip${sel.has(n)?" on":""}" data-n="${n}">${n}</div>`).join("");
   document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const n=c.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);renderForm()});
   const mode=$("mode").value;
-  $("custom").innerHTML=mode==="equal"?"":[...sel].map(n=>`<div class="pp"><span>${n}</span><input type="number" inputmode="decimal" data-n="${n}" value="${cust[n]||""}" placeholder="${mode==="percent"?"%":"amt"}"></div>`).join("");
-  document.querySelectorAll("#custom input").forEach(i=>i.oninput=()=>cust[i.dataset.n]=i.value);
+  $("custom").innerHTML=mode==="equal"?"":[...sel].map(n=>`<div class="pp"><span>${n}</span><input type="text" inputmode="text" autocomplete="off" data-n="${n}" value="${cust[n]||""}" placeholder="${mode==="percent"?"% e.g. 100/3":"e.g. 23+4+6"}"></div>`).join("");
+  document.querySelectorAll("#custom input").forEach(i=>{i.oninput=()=>cust[i.dataset.n]=i.value;i.onblur=()=>{cust[i.dataset.n]=settle(i)}});
 }
 function render(){
   opts($("cur"),CURS,$("cur").value||"MOP");opts($("newcur"),CURS,"MOP");opts($("base"),CURS,S.base);
@@ -160,13 +162,15 @@ function mine(){
 }
 $("date").value=today();
 $("mode").onchange=renderForm;
+$("amount").onblur=()=>settle($("amount"));
 $("tabM").onclick=()=>{mealView="month";localStorage.setItem("llView",mealView);renderMeals()};
 $("tabA").onclick=()=>{mealView="all";localStorage.setItem("llView",mealView);renderMeals()};
 $("base").onchange=()=>{S.base=$("base").value;save();render()};
 $("month").onchange=mine;
 $("addp").onclick=()=>{const n=$("newname").value.trim();if(!n||S.people.some(p=>p.n===n))return;S.people.push({n,c:$("newcur").value});$("newname").value="";save();render()};
 $("add").onclick=()=>{
-  const amount=+$("amount").value;if(!amount||!sel.size){alert("Enter an amount and tap who shared.");return}
+  settle($("amount"));const amount=ev($("amount").value);if(!amount||isNaN(amount)||amount<0||!sel.size){alert("Enter a valid amount and tap who shared.");return}
+  if([...sel].some(n=>isNaN(ev(cust[n]))))return alert("One of the split amounts is not a valid calculation.");
   S.meals.push({id:Date.now(),date:$("date").value,place:$("place").value,amount,cur:$("cur").value,tip:+$("tip").value||0,payer:$("payer").value,mode:$("mode").value,who:[...sel],cust:{...cust},note:$("note").value,settled:false});
   $("amount").value="";$("place").value="";$("note").value="";cust={};save();render();
 };
