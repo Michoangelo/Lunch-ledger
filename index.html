@@ -105,7 +105,27 @@ function render(){
 }
 
 let mealView=localStorage.getItem("llView")||"month";
-function mealRow(m){return `<div class="meal"><b>${m.place||"Meal"}</b> · ${m.date} ${m.settled?"✅":""}${m.sp&&Object.keys(m.sp).length?` <span class="mute">(paid: ${Object.keys(m.sp).join(", ")})</span>`:""}<br>${f(m.amount)} ${m.cur}${m.tip?` +${m.tip}%`:""} · paid by ${m.payer} · ${m.mode} · ${m.who.join(", ")}<br><button class="sm ghost" data-x="${m.id}">Delete</button></div>`}
+const esc=t=>String(t==null?"":t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function mealInfo(m){
+  const sh=shares(m),tot=m.amount*(1+m.tip/100),lines=[];
+  const head=`${m.place||"Meal"} · ${m.date}`;
+  const bill=m.tip?`Bill ${f(m.amount)} ${m.cur} + ${m.tip}% tip = ${f(tot)} ${m.cur}`:`Bill ${f(tot)} ${m.cur}`;
+  const sub=`Paid by: ${m.payer} · Split: ${m.mode[0].toUpperCase()+m.mode.slice(1)} (${m.who.length} ${m.who.length===1?"person":"people"})`;
+  m.who.forEach(p=>{
+    const pc=(S.people.find(x=>x.n===p)||{}).c||m.cur,amt=sh[p]||0;
+    const inP=conv(amt,m.cur,pc),mop=conv(amt,m.cur,"MOP");
+    const done=m.settled||(m.sp&&m.sp[p===("Me")?m.payer:p]);
+    let st="";
+    if(p==="Me")st=m.payer==="Me"?"(my share)":(done?"✅ paid":`you owe ${m.payer}`);
+    else if(p===m.payer)st="paid the bill";
+    else if(m.payer==="Me")st=(m.settled||(m.sp&&m.sp[p]))?"✅ paid":"owes you";
+    lines.push(`${p}  ${f(inP)} ${pc}`+(pc!=="MOP"?`  ≈ ${f(mop)} MOP`:"")+(st?`   ${st}`:""));
+  });
+  return {head,bill,sub,lines,note:m.note};
+}
+function mealText(m){const i=mealInfo(m);return [i.head,i.bill,i.sub,"",...i.lines].concat(i.note?["","Note: "+i.note]:[]).join("\n")}
+function mealRow(m){const i=mealInfo(m),tot=m.amount*(1+m.tip/100);
+  return `<details class="meal"><summary style="cursor:pointer"><b>${esc(i.head)}</b> · ${f(tot)} ${m.cur} · paid by ${esc(m.payer)} ${m.settled?"✅":""}</summary><pre>${esc(i.bill)}\n${esc(i.sub)}\n\n${esc(i.lines.join("\n"))}${m.note?"\n\nNote: "+esc(m.note):""}</pre><div class="row"><button class="sm ghost" data-cp="${m.id}">Copy</button><button class="sm ghost" data-x="${m.id}">Delete</button></div></details>`}
 function renderMeals(){
   $("tabM").style.opacity=mealView==="month"?1:.5;$("tabA").style.opacity=mealView==="all"?1:.5;
   const list=[...S.meals].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
@@ -125,6 +145,7 @@ function renderMeals(){
     }
   }
   $("meals").innerHTML=out;
+  document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const m=S.meals.find(x=>x.id==b.dataset.cp);navigator.clipboard.writeText(mealText(m));b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy",1200)});
   document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{const k=b.dataset.sm,ms=S.meals.filter(m=>m.date.slice(0,7)===k),v=!ms.every(m=>m.settled);ms.forEach(m=>{m.settled=v;if(!v)m.sp={}});save();render()});
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{S.meals=S.meals.filter(m=>m.id!=b.dataset.x);save();render()});
 }
