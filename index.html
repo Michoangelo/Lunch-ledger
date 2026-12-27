@@ -46,9 +46,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;t
 <div class="card"><h2>Balances vs me (unsettled)</h2>
 <div class="row"><div><label>Base currency for rates</label><select id="base"></select></div>
 <div><label>Month filter (my spending)</label><input type="month" id="month"></div></div>
+<label>Settle month</label><select id="balmonth"></select>
 <div id="bal"></div>
 <label>Message to copy</label><pre id="msg"></pre>
-<div class="row"><button id="copy">Copy text</button><button class="ghost" id="settle">Mark all settled</button></div></div>
+<div class="row"><button id="copy">Copy text</button><button class="ghost" id="settle">Mark month settled</button></div></div>
 
 <div class="card"><h2>My lunch spending</h2><div id="mine"></div></div>
 
@@ -101,7 +102,7 @@ function render(){
 }
 
 let mealView=localStorage.getItem("llView")||"month";
-function mealRow(m){return `<div class="meal"><b>${m.place||"Meal"}</b> · ${m.date} ${m.settled?"✅":""}<br>${f(m.amount)} ${m.cur}${m.tip?` +${m.tip}%`:""} · paid by ${m.payer} · ${m.mode} · ${m.who.join(", ")}<br><button class="sm ghost" data-x="${m.id}">Delete</button></div>`}
+function mealRow(m){return `<div class="meal"><b>${m.place||"Meal"}</b> · ${m.date} ${m.settled?"✅":""}${m.sp&&Object.keys(m.sp).length?` <span class="mute">(paid: ${Object.keys(m.sp).join(", ")})</span>`:""}<br>${f(m.amount)} ${m.cur}${m.tip?` +${m.tip}%`:""} · paid by ${m.payer} · ${m.mode} · ${m.who.join(", ")}<br><button class="sm ghost" data-x="${m.id}">Delete</button></div>`}
 function renderMeals(){
   $("tabM").style.opacity=mealView==="month"?1:.5;$("tabA").style.opacity=mealView==="all"?1:.5;
   const list=[...S.meals].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
@@ -116,31 +117,40 @@ function renderMeals(){
       out+=`<h2 style="margin-top:12px">${y}</h2>`;
       years[y].forEach(k=>{
         let tot=0,my=0;g[k].forEach(m=>{tot+=conv(m.amount*(1+m.tip/100),m.cur,S.base);my+=conv(shares(m).Me||0,m.cur,S.base)});
-        out+=`<details${k===cm?" open":""}><summary style="cursor:pointer;padding:6px 0"><b>${k}</b> · ${g[k].length} meals · total ${f(tot)} ${S.base} · mine ${f(my)}</summary>${g[k].map(mealRow).join("")}</details>`;
+        out+=`<details${k===cm?" open":""}><summary style="cursor:pointer;padding:6px 0"><b>${k}</b> · ${g[k].length} meals · total ${f(tot)} ${S.base} · mine ${f(my)}</summary>${g[k].map(mealRow).join("")}<button class="sm ghost" data-sm="${k}" style="margin:6px 0">${g[k].every(m=>m.settled)?"Reopen month":"Settle this month"}</button></details>`;
       });
     }
   }
   $("meals").innerHTML=out;
+  document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{const k=b.dataset.sm,ms=S.meals.filter(m=>m.date.slice(0,7)===k),v=!ms.every(m=>m.settled);ms.forEach(m=>{m.settled=v;if(!v)m.sp={}});save();render()});
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{S.meals=S.meals.filter(m=>m.id!=b.dataset.x);save();render()});
 }
+let balMonth="all";
 function balances(){
   const pair={};
-  S.meals.filter(m=>!m.settled).forEach(m=>{
+  const ms=[...new Set(S.meals.filter(m=>!m.settled).map(m=>m.date.slice(0,7)))].sort().reverse();
+  if(balMonth!=="all"&&!ms.includes(balMonth))balMonth="all";
+  $("balmonth").innerHTML=`<option value="all">All unsettled months</option>`+ms.map(k=>`<option value="${k}"${k===balMonth?" selected":""}>${k}</option>`).join("");
+  $("balmonth").onchange=()=>{balMonth=$("balmonth").value;balances()};
+  $("settle").textContent=balMonth==="all"?"Mark all settled":`Mark ${balMonth} settled`;
+  S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)).forEach(m=>{
     const sh=shares(m);
-    if(m.payer==="Me"){for(const p in sh)if(p!=="Me")(pair[p]=pair[p]||{})[m.cur]=((pair[p]||{})[m.cur]||0)+sh[p]}
-    else if(sh.Me!==undefined){(pair[m.payer]=pair[m.payer]||{})[m.cur]=((pair[m.payer]||{})[m.cur]||0)-sh.Me}
+    const ok=p=>!(m.sp&&m.sp[p]);
+    if(m.payer==="Me"){for(const p in sh)if(p!=="Me"&&ok(p))(pair[p]=pair[p]||{})[m.cur]=((pair[p]||{})[m.cur]||0)+sh[p]}
+    else if(sh.Me!==undefined&&ok(m.payer)){(pair[m.payer]=pair[m.payer]||{})[m.cur]=((pair[m.payer]||{})[m.cur]||0)-sh.Me}
   });
-  let rows="",msg=[`Lunch balances (${new Date().toISOString().slice(0,10)})`];
+  let rows="",msg=[`Lunch balances – ${balMonth==="all"?"all unsettled":balMonth}`];
   S.people.filter(p=>p.n!=="Me").forEach(p=>{
     const d=pair[p.n];if(!d)return;
     let net=0;for(const c in d)net+=conv(d[c],c,"MOP");
     const inP=conv(net,"MOP",p.c),inB=conv(net,"MOP",S.base);
     const txt=net>=0?`${p.n} owes you ${f(inP)} ${p.c}`:`You owe ${p.n} ${f(-inP)} ${p.c}`;
-    rows+=`<tr><td>${p.n}</td><td>${net>=0?"owes me":"I owe"}</td><td>${f(Math.abs(inP))} ${p.c}</td><td class="mute">${f(Math.abs(inB))} ${S.base}</td></tr>`;
+    rows+=`<tr><td>${p.n}</td><td>${net>=0?"owes me":"I owe"}</td><td>${f(Math.abs(inP))} ${p.c}</td><td class="mute">${f(Math.abs(inB))} ${S.base}</td><td><button class="sm ghost" data-sp="${p.n}">Settled</button></td></tr>`;
     msg.push(`${txt} (≈ ${f(Math.abs(net))} MOP)`);
   });
-  $("bal").innerHTML=rows?`<table><tr><th>Friend</th><th></th><th>In their currency</th><th>Base</th></tr>${rows}</table>`:'<div class="mute">All settled 🎉</div>';
+  $("bal").innerHTML=rows?`<table><tr><th>Friend</th><th></th><th>In their currency</th><th>Base</th><th></th></tr>${rows}</table>`:'<div class="mute">All settled 🎉</div>';
   $("msg").textContent=rows?msg.join("\n"):"Nothing outstanding.";
+  document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{const n=b.dataset.sp,lab=balMonth==="all"?"all unsettled months":balMonth;if(!confirm("Mark "+n+" as paid for "+lab+"?"))return;S.meals.forEach(m=>{if(!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)&&(m.payer===n||m.who.includes(n))){(m.sp=m.sp||{})[n]=true}});save();render()});
 }
 function mine(){
   const mo=$("month").value;let tot=0,n=0,by={};
@@ -160,7 +170,7 @@ $("add").onclick=()=>{
   $("amount").value="";$("place").value="";$("note").value="";cust={};save();render();
 };
 $("copy").onclick=()=>{navigator.clipboard.writeText($("msg").textContent);$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy text",1200)};
-$("settle").onclick=()=>{if(confirm("Mark all meals as settled?")){S.meals.forEach(m=>m.settled=true);save();render()}};
+$("settle").onclick=()=>{const lab=balMonth==="all"?"all unsettled meals":balMonth;if(confirm("Mark "+lab+" as settled?")){S.meals.forEach(m=>{if(balMonth==="all"||m.date.slice(0,7)===balMonth)m.settled=true});save();render()}};
 $("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="lunch-ledger-backup.json";a.click()};
 $("import").onclick=()=>{const i=document.createElement("input");i.type="file";i.onchange=()=>i.files[0].text().then(t=>{S=JSON.parse(t);save();render()});i.click()};
 sel.add("Me");render();
