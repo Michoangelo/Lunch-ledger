@@ -114,8 +114,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .srow.me{display:block}.srow.me .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.srow.me .mn{font-weight:700}
 .rc .rp{width:auto;height:auto;margin:0;padding:7px 14px;border-radius:99px;border:1.5px dashed var(--ob);background:transparent;color:var(--ink);box-shadow:none;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}.rc .rp svg{width:16px;height:16px}.rc .rp:active{transform:scale(.95)}
 .acts{position:absolute;right:0;top:0;bottom:0;width:176px;display:flex;visibility:hidden;transition:visibility 0s .3s}.sw.rv .acts{visibility:visible;transition:none}
-.acts button{flex:1;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;color:#fff;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:700}.acts button:active{transform:none}
-.acts .rn{background:#3a3a44}.acts .dl{position:static;width:auto;background:var(--red);visibility:visible}.acts svg{width:22px;height:22px}
+.sw .acts button{flex:1;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;color:#fff;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:700}.acts button:active{transform:none}
+.acts .rn{background:#3a3a44}.sw .acts .dl{position:static;width:auto;height:auto;background:var(--red);visibility:visible}.acts svg{width:22px;height:22px}
 .pcard{display:flex;align-items:center;gap:12px;cursor:pointer}.pcard .pl{flex:1;min-width:0}.pcard .pnm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
 .pcn{flex:0 0 auto;font-weight:700;font-size:13px;border:1.5px solid var(--ob);border-radius:99px;padding:3px 10px}.pcard mark{background:var(--acc);color:#111;border-radius:4px;padding:0 1px}
 .srow.editing{cursor:default}.srow.editing .pn{font-weight:700;margin:0}.pft{display:flex;gap:10px;margin-top:10px;justify-content:flex-end}.pft button{width:auto;height:36px;padding:0 18px;border-radius:99px;font-size:14px}
@@ -142,7 +142,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div>
-<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.5 · Local only</span></header>
+<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.6 · Local only</span></header>
 
 <div class="card"><h2>New meal</h2>
 <div class="row"><div class="fix2"><label>Date</label><input type="date" id="date"></div>
@@ -560,18 +560,18 @@ $("addp").onclick=()=>{const n=$("newname").value.trim();
  const closeOp=()=>{if(op){set(op,0);op=null}};
  window.swGuard=()=>Date.now()-lastDrag<350||Date.now()-lastClose<350;
  document.addEventListener("pointerdown",e=>{const w=e.target.closest(".sw");if(op&&w!==op)closeOp();
-  if(!w||e.target.closest("button,.editing"))return;g={w,pid:e.pointerId,x0:e.clientX,y0:e.clientY,base:op===w?-WD(w):0,dx:0,on:false}},true);
+  if(!w||e.target.closest(".acts,.editing,.dl"))return;g={w,pid:e.pointerId,x0:e.clientX,y0:e.clientY,base:op===w?-WD(w):0,dx:0,on:false}},true);
  document.addEventListener("selectstart",e=>{if(g)e.preventDefault()});
+ document.addEventListener("click",e=>{if(window.swGuard()&&e.target.closest(".sw")&&!e.target.closest(".acts,.dl")){e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener("pointermove",e=>{if(!g)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;
-  if(!g.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){g.on=true;g.w.classList.add("drag");document.body.classList.add("nosel");const s=getSelection();if(s)s.removeAllRanges();try{g.w.setPointerCapture(g.pid)}catch(_){}const a=document.activeElement;if(a&&a.blur)a.blur()}else return}
+  if(!g.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){g.on=true;g.w.classList.add("drag");document.body.classList.add("nosel");const s=getSelection();if(s)s.removeAllRanges();const a=document.activeElement;if(a&&a.blur)a.blur()}else return}
   g.dx=dx;set(g.w,Math.max(-WD(g.w)-26,Math.min(0,g.base+dx)))});
  const end=()=>{if(!g)return;const o=g;g=null;document.body.classList.remove("nosel");
   if(!o.on){if(op===o.w){closeOp();lastClose=Date.now()}return}
   lastDrag=Date.now();o.w.classList.remove("drag");const W=WD(o.w),x=Math.max(-W-26,Math.min(0,o.base+o.dx));
   if(x<-W*0.5){set(o.w,-W);op=o.w}else{set(o.w,0);if(op===o.w)op=null}};
  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
- document.addEventListener("lostpointercapture",()=>{if(g&&g.on)end()});
- document.addEventListener("touchend",()=>setTimeout(()=>{if(g)end()},50),{passive:true});document.addEventListener("visibilitychange",()=>{g=null});
+  document.addEventListener("touchend",()=>setTimeout(()=>{if(g)end()},50),{passive:true});document.addEventListener("visibilitychange",()=>{g=null});
 })();
 (function(){
  const inp=$("ssearch"),info=$("sinfo");let ms=[],mi=0;
