@@ -95,6 +95,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .bo-nm{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}.bo-a{text-align:right}.bo-a div:first-child{font-weight:700}.bo-a .mute{margin-top:3px}
 .bo-grp{margin:22px 2px 2px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.bo-red{color:var(--red)}
 .bo-sep{height:1px;background:var(--line);margin:24px 0 4px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;width:min(92vw,520px);transform:translate(-50%,160%);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:20px;padding:14px 14px 14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 40px #0006;overflow:hidden;transition:transform .45s cubic-bezier(.2,1.2,.4,1),opacity .25s}
+.toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast .ck{flex:0 0 32px;height:32px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center}.toast .ck svg{width:18px;height:18px}
+.toast .tx{flex:1;min-width:0}.toast .tx b{display:block;font-size:15px}.toast .tx span{display:block;font-size:13px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.toast .un{flex:0 0 auto;width:auto;height:36px;padding:0 14px;border-radius:99px;border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:700;font-size:14px;box-shadow:none}
+.toast .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:100%;transform-origin:left}
+.toast.show .bar{animation:tbar 4s linear forwards}@keyframes tbar{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.toast{transition:opacity .2s;transform:translate(-50%,0)}.toast.show .bar{animation:none}}
 .tgs{margin-top:1px}.tgc{display:inline-block;font-size:12px;font-weight:600;border:1.5px solid var(--ob);border-radius:99px;padding:2px 10px;margin:5px 5px 0 0}
 .sw{position:relative;margin:10px 0;border-radius:18px;overflow:hidden}
 .sw .srow{position:relative;margin:0;transform:translateX(var(--x,0px));transition:transform .28s cubic-bezier(.2,.9,.3,1),box-shadow .3s,border-color .3s;touch-action:pan-y}
@@ -116,7 +124,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div>
-<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.3 · Local only</span></header>
+<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.4 · Local only</span></header>
 
 <div class="card"><h2>New meal</h2>
 <div class="row"><div class="fix2"><label>Date</label><input type="date" id="date"></div>
@@ -171,6 +179,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 <div class="mute">Add, rename, reorder or delete tags. This order is used everywhere. Swipe a tag left to delete it; deleting removes it from everyone.</div>
 <div class="srow" id="tadd"><label>Add a tag</label><div class="sctl"><input id="tnew" placeholder="Name" maxlength="16" autocomplete="off"><button class="addb" id="taddb">Add</button></div></div>
 <div id="tlist"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="tx"><b id="toastT"></b><span id="toastS"></span></div><button class="un" id="toastU">Undo</button><div class="bar"></div></div>
 <button class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V9M6.5 14.5L12 9l5.5 5.5"/></svg></button>
 
 <script>
@@ -319,11 +328,18 @@ $("tabM").onclick=()=>{mealView="month";localStorage.setItem("llView",mealView);
 $("tabA").onclick=()=>{mealView="all";localStorage.setItem("llView",mealView);renderMeals()};
 $("base").onchange=()=>{S.base=$("base").value;save();render()};
 $("month").onchange=mine;
+let toastH=null,toastFn=null;
+function toast(title,sub,undo){const t=$("toast");clearTimeout(toastH);t.classList.remove("show");void t.offsetWidth;
+ $("toastT").textContent=title;$("toastS").textContent=sub;toastFn=undo||null;$("toastU").style.display=undo?"":"none";
+ t.classList.add("show");toastH=setTimeout(()=>t.classList.remove("show"),4000)}
+$("toastU").onclick=()=>{const fn=toastFn;toastFn=null;$("toast").classList.remove("show");if(fn)fn()};
 $("add").onclick=()=>{
   settle($("amount"));const amount=ev($("amount").value);if(!amount||isNaN(amount)||amount<0||!sel.size){alert("Enter a valid amount and tap who shared.");return}
   if([...sel].some(n=>isNaN(ev(cust[n]))))return alert("One of the split amounts is not a valid calculation.");
-  S.meals.push({id:Date.now(),date:$("date").value,place:$("place").value,amount,cur:$("cur").value,tip:+$("tip").value||0,payer:$("payer").value,mode:$("mode").value,who:[...sel],cust:{...cust},note:$("note").value,settled:false});
+  const nm={id:Date.now(),date:$("date").value,place:$("place").value,amount,cur:$("cur").value,tip:+$("tip").value||0,payer:$("payer").value,mode:$("mode").value,who:[...sel],cust:{...cust},note:$("note").value,settled:false};
+  S.meals.push(nm);
   $("amount").value="";$("place").value="";$("note").value="";cust={};save();render();
+  toast("Meal added",(nm.place||"Meal")+" · "+f(nm.amount*(1+nm.tip/100))+" "+nm.cur+" · "+nm.who.length+(nm.who.length===1?" person":" people"),()=>{S.meals=S.meals.filter(m=>m.id!==nm.id);save();render();toast("Meal removed","Back to how it was")});
 };
 $("reset").onclick=()=>{if(!confirm("Reset the New meal form?\n\nEverything you typed and picked here will be cleared. Saved meals are not affected."))return;
   $("date").value=today();$("place").value="";$("amount").value="";$("cur").value="MOP";$("tip").value="0";$("payer").value="Me";$("mode").value="equal";$("note").value="";
