@@ -93,7 +93,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .sw .srow{position:relative;margin:0;transform:translateX(var(--x,0px));transition:transform .28s cubic-bezier(.2,.9,.3,1),box-shadow .3s,border-color .3s;touch-action:pan-y}
 .sw.drag .srow{transition:none}.sw .srow.hit{box-shadow:inset 0 0 0 3px var(--acc)}
 .sw .dl{position:absolute;right:0;top:0;bottom:0;width:104px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:var(--red);color:#fff;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:700}
-.sw .dl svg{width:22px;height:22px}.sw .dl:active{transform:none}
+.sw .dl{visibility:hidden;transition:visibility 0s .3s}.sw.rv .dl{visibility:visible;transition:none}.sw .dl svg{width:22px;height:22px}.sw .dl:active{transform:none}
 #stags{margin:10px 0}#stags label{margin-top:0}#stags .chips{margin-bottom:12px}#stags .ghost{border-style:dashed}
 .ptg{margin-top:10px}.ptg .pchip,.ptg .chip{padding:6px 12px;font-size:14px}.pk{margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line)}.pk label{margin-top:0}
 .chip.add{border:1.5px dashed var(--ob);background:transparent}#slist.quiet .srow{animation:none}
@@ -109,7 +109,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div>
-<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.1 · Local only</span></header>
+<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.2 · Local only</span></header>
 
 <div class="card"><h2>New meal</h2>
 <div class="row"><div class="fix2"><label>Date</label><input type="date" id="date"></div>
@@ -155,8 +155,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 
 <div class="sheet" id="sheet"><div class="sheet-in"><div class="sheet-hd"><h1>People</h1><button id="sheetDone">Done</button></div>
 <div class="mute">Rename, reorder, or change currency. This order is also used in "Who shared it". Renaming updates your past meals too. Swipe a person left to delete.</div>
-<div class="srow" id="stags"><label>Tags</label><div class="chips" id="stagchips"></div><button class="ghost" id="tagsOpen">Manage tags</button></div>
 <div class="srow" id="sadd"><label style="margin-top:0">Add a person</label><input id="snewname" placeholder="Name" maxlength="24" autocomplete="off"><div class="sctl"><select id="snewcur"></select><button class="addb" id="saddp">Add</button></div></div>
+<div class="srow" id="stags"><label>Tags</label><div class="chips" id="stagchips"></div><button class="ghost" id="tagsOpen">Manage tags</button></div>
 <div id="spre"></div><div class="sbox" id="sbox"><input type="search" id="ssearch" placeholder="Find a friend" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="search"><div class="mute" id="sinfo"></div></div>
 <div id="slist"></div></div></div>
 <div class="sheet" id="tagsheet"><div class="sheet-in"><div class="sheet-hd"><h1>Tags</h1><button id="tagDone">Done</button></div>
@@ -365,7 +365,7 @@ function tagRow(p,i){const mine=S.tags.filter(x=>p.t.includes(x.id));
  +(tagOpen===i?`<div class="pk"><label>Tap to add or remove</label>${S.tags.length?`<div class="chips">${S.tags.map(x=>`<div class="chip${p.t.includes(x.id)?" on":""}" data-pt="${i}:${x.id}">${esc(x.n)}</div>`).join("")}</div>`:'<div class="mute">No tags yet. Use Manage tags above.</div>'}</div>`:"")}
 function renderSheet(quiet){
   const n=S.people.length;if(!quiet)tagOpen=-1;
-  const sl=$("slist");sl.classList.toggle("quiet",!!quiet);if(quiet)requestAnimationFrame(()=>requestAnimationFrame(()=>sl.classList.remove("quiet")));
+  const sl=$("slist");sl.classList.toggle("quiet",!!quiet);
   $("stagchips").innerHTML=S.tags.length?S.tags.map(x=>`<span class="pchip">${esc(x.n)}</span>`).join(""):'<span class="mute">No tags yet</span>';$("tagsOpen").textContent="Manage tags ("+S.tags.length+")";renderPre();if(!$("snewcur").innerHTML)$("snewcur").innerHTML=curOpts("MOP");
   $("slist").innerHTML=S.people.map((p,i)=>i===0
    ?`<div class="srow me"><div><b>Me</b><span class="mute">Always first</span></div><div class="sctl"><select class="spc" data-i="0">${curOpts(p.c)}</select></div></div>`
@@ -440,7 +440,7 @@ $("addp").onclick=()=>{const n=$("newname").value.trim();
 })();
 (function(){
  let g=null,op=null;
- const set=(w,x)=>w.querySelector(".srow").style.setProperty("--x",x+"px");
+ const set=(w,x)=>{w.classList.toggle("rv",x<0);w.querySelector(".srow").style.setProperty("--x",x+"px")};
  const closeOp=()=>{if(op){set(op,0);op=null}};
  document.addEventListener("pointerdown",e=>{const w=e.target.closest(".sw");if(op&&w!==op)closeOp();
   if(!w||e.target.closest("button"))return;g={w,x0:e.clientX,y0:e.clientY,base:op===w?-104:0,dx:0,on:false}},true);
@@ -450,7 +450,7 @@ $("addp").onclick=()=>{const n=$("newname").value.trim();
  const end=()=>{if(!g)return;const o=g;g=null;if(!o.on){if(op===o.w)closeOp();return}
   o.w.classList.remove("drag");const x=Math.max(-130,Math.min(0,o.base+o.dx));
   if(x<-52){set(o.w,-104);op=o.w}else{set(o.w,0);if(op===o.w)op=null}};
- document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+ document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);document.addEventListener("touchend",()=>setTimeout(()=>{if(g)end()},50),{passive:true});document.addEventListener("visibilitychange",()=>{g=null});
 })();
 (function(){
  const inp=$("ssearch"),info=$("sinfo");let ms=[],mi=0;
