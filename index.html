@@ -103,6 +103,24 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .toast .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:100%;transform-origin:left}
 .toast.show .bar{animation:tbar 4s linear forwards}@keyframes tbar{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.toast{transition:opacity .2s;transform:translate(-50%,0)}.toast.show .bar{animation:none}}
+.pw{position:relative}.dd{position:absolute;right:0;top:calc(100% + 6px);width:min(calc(100vw - 56px),340px);z-index:40;background:var(--card);border:1.5px solid var(--ob);border-radius:16px;overflow:hidden;box-shadow:0 14px 34px #0006;display:none}
+.dd.on{display:block;animation:ddin .22s cubic-bezier(.2,.9,.3,1)}@keyframes ddin{from{opacity:0;transform:translateY(-6px)}}
+.dd .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border-top:1px solid var(--line);cursor:pointer}
+.dd .it:first-child{border-top:0}.dd .it:active{background:var(--card2)}.dd .it span{color:var(--mute);font-size:13px;white-space:nowrap}
+.dd .it b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd mark{background:var(--acc);color:#111;border-radius:4px;padding:0 1px}
+.rc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rc:empty{display:none}.rc .lb{width:100%;font-size:12px;font-weight:600;color:var(--mute)}
+.rc .pc{border:1.5px solid var(--line);background:var(--card2);border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;transition:transform .2s}.rc .pc:active{transform:scale(.94)}
+.card:focus-within{position:relative;z-index:30}
+.srow.me{display:block}.srow.me .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.srow.me .mn{font-weight:700}
+.rc .rp{width:auto;height:auto;margin:0;padding:7px 14px;border-radius:99px;border:1.5px dashed var(--ob);background:transparent;color:var(--ink);box-shadow:none;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}.rc .rp svg{width:16px;height:16px}.rc .rp:active{transform:scale(.95)}
+.acts{position:absolute;right:0;top:0;bottom:0;width:176px;display:flex;visibility:hidden;transition:visibility 0s .3s}.sw.rv .acts{visibility:visible;transition:none}
+.acts button{flex:1;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;color:#fff;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:700}.acts button:active{transform:none}
+.acts .rn{background:#3a3a44}.acts .dl{position:static;width:auto;background:var(--red);visibility:visible}.acts svg{width:22px;height:22px}
+.pcard{display:flex;align-items:center;gap:12px;cursor:pointer}.pcard .pl{flex:1;min-width:0}.pcard .pnm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.pcn{flex:0 0 auto;font-weight:700;font-size:13px;border:1.5px solid var(--ob);border-radius:99px;padding:3px 10px}.pcard mark{background:var(--acc);color:#111;border-radius:4px;padding:0 1px}
+.srow.editing{cursor:default}.srow.editing .pn{font-weight:700;margin:0}.pft{display:flex;gap:10px;margin-top:10px;justify-content:flex-end}.pft button{width:auto;height:36px;padding:0 18px;border-radius:99px;font-size:14px}
+body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!important}.sw .srow:not(.editing){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#psbox{margin-top:4px}
 .tgs{margin-top:1px}.tgc{display:inline-block;font-size:12px;font-weight:600;border:1.5px solid var(--ob);border-radius:99px;padding:2px 10px;margin:5px 5px 0 0}
 .sw{position:relative;margin:10px 0;border-radius:18px;overflow:hidden}
 .sw .srow{position:relative;margin:0;transform:translateX(var(--x,0px));transition:transform .28s cubic-bezier(.2,.9,.3,1),box-shadow .3s,border-color .3s;touch-action:pan-y}
@@ -124,11 +142,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div>
-<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.4 · Local only</span></header>
+<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.5 · Local only</span></header>
 
 <div class="card"><h2>New meal</h2>
 <div class="row"><div class="fix2"><label>Date</label><input type="date" id="date"></div>
-<div><label>Place</label><input id="place" placeholder="Tea restaurant" autocomplete="off"></div></div>
+<div><label>Place</label><div class="pw"><input id="place" placeholder="Tea restaurant" autocomplete="off" autocapitalize="words"><div class="dd" id="placeDD"></div></div></div></div>
+<div class="rc" id="placeRC"></div>
 <div class="row"><div><label>Amount</label><input id="amount" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 23+45"></div>
 <div class="fix"><label>Currency</label><select id="cur"></select></div></div>
 <div class="mute hint">Add items with + or commas, e.g. 23+45 or 23,45</div>
@@ -180,6 +199,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 <div class="srow" id="tadd"><label>Add a tag</label><div class="sctl"><input id="tnew" placeholder="Name" maxlength="16" autocomplete="off"><button class="addb" id="taddb">Add</button></div></div>
 <div id="tlist"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="tx"><b id="toastT"></b><span id="toastS"></span></div><button class="un" id="toastU">Undo</button><div class="bar"></div></div>
+<div class="sheet" id="placesheet"><div class="sheet-in"><div class="sheet-hd"><h1>Places</h1><button id="placeDone">Done</button></div>
+<div class="mute">Built from your saved meals, last visit on top. Tap a place to use it. Swipe a card left to rename it or remove it. Removing only hides it here; your meals stay as they are.</div>
+<div class="sbox" id="psbox"><input type="search" id="psearch" placeholder="Find a place" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="search"></div>
+<div id="plist2"></div></div></div>
 <button class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V9M6.5 14.5L12 9l5.5 5.5"/></svg></button>
 
 <script>
@@ -212,9 +235,9 @@ function shares(m){
 function renderForm(){
   const names=S.people.map(p=>p.n);
   const pv=$("payer").value||"Me";
-  opts($("payer"),names,names.includes(pv)?pv:"Me");
+  opts($("payer"),names,names.includes(pv)?pv:"Me",dn);
   const vis=names.filter((n,i)=>i<cShow||sel.has(n)),hid=names.filter((n,i)=>i>=cShow&&!sel.has(n)).length;
-  $("chips").innerHTML=vis.map(n=>`<div class="chip${sel.has(n)?" on":""}" data-n="${n}">${n}</div>`).join("")
+  $("chips").innerHTML=vis.map(n=>`<div class="chip${sel.has(n)?" on":""}" data-n="${n}">${esc(dn(n))}</div>`).join("")
    +(hid>0?`<div class="chip more" id="cm">+${Math.min(10,hid)} more</div>`:"")
    +(hid>10?`<div class="chip more" id="ca">Show all ${names.length}</div>`:"")
    +(cShow>10&&names.length>10?`<div class="chip more" id="cl">Show less</div>`:"");
@@ -223,13 +246,13 @@ function renderForm(){
   if($("ca"))$("ca").onclick=()=>{cShow=names.length;renderForm()};
   if($("cl"))$("cl").onclick=()=>{cShow=10;renderForm()};
   const mode=$("mode").value;
-  $("custom").innerHTML=mode==="equal"?"":[...sel].map(n=>`<div class="pp"><span>${n}</span><input type="text" inputmode="text" autocomplete="off" data-n="${n}" value="${cust[n]||""}" placeholder="${mode==="percent"?"% e.g. 100/3":"e.g. 23,34,45"}"></div>`).join("");
+  $("custom").innerHTML=mode==="equal"?"":[...sel].map(n=>`<div class="pp"><span>${esc(dn(n))}</span><input type="text" inputmode="text" autocomplete="off" data-n="${n}" value="${cust[n]||""}" placeholder="${mode==="percent"?"% e.g. 100/3":"e.g. 23,34,45"}"></div>`).join("");
   document.querySelectorAll("#custom input").forEach(i=>{i.oninput=()=>cust[i.dataset.n]=i.value;i.onblur=()=>{cust[i.dataset.n]=settle(i)}});
 }
 function render(){
   opts($("cur"),CURS,$("cur").value||"MOP",cl);opts($("newcur"),CURS,"MOP",cl);opts($("base"),CURS,S.base,cl);
   renderForm();
-  renderPlist();
+  renderPlist();renderPlaces();
   $("rates").innerHTML=CURS.filter(c=>c!=="MOP").map(c=>`<div class="pp"><span>1 ${cl(c)} =</span><input type="number" step="any" data-c="${c}" value="${S.rates[c]}"> MOP</div>`).join("");
   document.querySelectorAll("#rates input").forEach(i=>i.onchange=()=>{S.rates[i.dataset.c]=+i.value||1;save();render()});
   balances();mine();
@@ -237,21 +260,24 @@ function render(){
 }
 
 let mealView=localStorage.getItem("llView")||"month";
+const dn=n=>n==="Me"?(S.meName||"Me"):n;
+const meTaken=n=>{n=String(n).toLowerCase();return n==="me"||n===(S.meName||"").toLowerCase()};
 const esc=t=>String(t==null?"":t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function mealInfo(m){
   const sh=shares(m),tot=m.amount*(1+m.tip/100),lines=[];
   const head=`${m.place||"Meal"} · ${m.date}`;
   const bill=m.tip?`Bill ${f(m.amount)} ${m.cur} + ${m.tip}% tip = ${f(tot)} ${m.cur}`:`Bill ${f(tot)} ${m.cur}`;
-  const sub=`Paid by: ${m.payer} · Split: ${m.mode[0].toUpperCase()+m.mode.slice(1)} (${m.who.length} ${m.who.length===1?"person":"people"})`;
+  const sub=`Paid by: ${dn(m.payer)} · Split: ${m.mode[0].toUpperCase()+m.mode.slice(1)} (${m.who.length} ${m.who.length===1?"person":"people"})`;
   m.who.forEach(p=>{
     const pc=(S.people.find(x=>x.n===p)||{}).c||m.cur,amt=sh[p]||0;
     const inP=conv(amt,m.cur,pc),mop=conv(amt,m.cur,"MOP");
     const done=m.settled||(m.sp&&m.sp[p===("Me")?m.payer:p]);
     let st="";
-    if(p==="Me")st=m.payer==="Me"?"(my share)":(done?"✅ paid":`you owe ${m.payer}`);
+    const rn=!!S.meName;
+    if(p==="Me")st=m.payer==="Me"?(rn?"(own share)":"(my share)"):(done?"✅ paid":`${rn?"owes":"you owe"} ${dn(m.payer)}`);
     else if(p===m.payer)st="paid the bill";
-    else if(m.payer==="Me")st=(m.settled||(m.sp&&m.sp[p]))?"✅ paid":"owes you";
-    lines.push(`${p}  ${f(amt)} ${m.cur}`+(pc!==m.cur?`  ≈ ${f(inP)} ${pc}`:"")+(st?`   ${st}`:""));
+    else if(m.payer==="Me")st=(m.settled||(m.sp&&m.sp[p]))?"✅ paid":`owes ${S.meName||"you"}`;
+    lines.push(`${dn(p)}  ${f(amt)} ${m.cur}`+(pc!==m.cur?`  ≈ ${f(inP)} ${pc}`:"")+(st?`   ${st}`:""));
   });
   const cs=[...new Set([m.cur,...m.who.map(p=>(S.people.find(x=>x.n===p)||{}).c||m.cur)])].filter(c=>c!=="MOP");
   if(cs.length)lines.push("","Rate: "+cs.map(c=>`1 ${c} = ${f(rt(c),rt(c)<0.001?5:rt(c)<0.1?4:2)} MOP`).join(" · "));
@@ -259,7 +285,7 @@ function mealInfo(m){
 }
 function mealText(m){const i=mealInfo(m);return [i.head,i.bill,i.sub,"",...i.lines].concat(i.note?["","Note: "+i.note]:[]).join("\n")}
 function mealRow(m){const i=mealInfo(m),tot=m.amount*(1+m.tip/100);
-  return `<details class="meal"><summary style="cursor:pointer"><b>${esc(i.head)}</b> · ${f(tot)} ${m.cur} · paid by ${esc(m.payer)} ${m.settled?"✅":""}</summary><pre>${esc(i.bill)}\n${esc(i.sub)}\n\n${esc(i.lines.join("\n"))}${m.note?"\n\nNote: "+esc(m.note):""}</pre><div class="row"><button class="sm ghost" data-cp="${m.id}">Copy</button><button class="sm ghost danger" data-x="${m.id}">Delete</button></div></details>`}
+  return `<details class="meal"><summary style="cursor:pointer"><b>${esc(i.head)}</b> · ${f(tot)} ${m.cur} · paid by ${esc(dn(m.payer))} ${m.settled?"✅":""}</summary><pre>${esc(i.bill)}\n${esc(i.sub)}\n\n${esc(i.lines.join("\n"))}${m.note?"\n\nNote: "+esc(m.note):""}</pre><div class="row"><button class="sm ghost" data-cp="${m.id}">Copy</button><button class="sm ghost danger" data-x="${m.id}">Delete</button></div></details>`}
 function renderMeals(){
   $("tabM").style.opacity=mealView==="month"?1:.5;$("tabA").style.opacity=mealView==="all"?1:.5;
   const list=[...S.meals].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
@@ -302,7 +328,7 @@ function balances(){
     const d=pair[p.n];if(!d)return;
     let net=0;for(const c in d)net+=conv(d[c],c,"MOP");
     const inP=conv(net,"MOP",p.c),inB=conv(net,"MOP",S.base);
-    const txt=net>=0?`${p.n} owes you ${f(inP)} ${p.c}`:`You owe ${p.n} ${f(-inP)} ${p.c}`;
+    const txt=net>=0?`${p.n} owes ${S.meName||"you"} ${f(inP)} ${p.c}`:`${S.meName?S.meName+" owes":"You owe"} ${p.n} ${f(-inP)} ${p.c}`;
     (net>=0?owe:iow).push({n:p.n,c:p.c,v:Math.abs(inP),b:Math.abs(inB)});
     msg.push(`${txt} (≈ ${f(Math.abs(net))} MOP)`);
   });
@@ -337,13 +363,65 @@ $("add").onclick=()=>{
   settle($("amount"));const amount=ev($("amount").value);if(!amount||isNaN(amount)||amount<0||!sel.size){alert("Enter a valid amount and tap who shared.");return}
   if([...sel].some(n=>isNaN(ev(cust[n]))))return alert("One of the split amounts is not a valid calculation.");
   const nm={id:Date.now(),date:$("date").value,place:$("place").value,amount,cur:$("cur").value,tip:+$("tip").value||0,payer:$("payer").value,mode:$("mode").value,who:[...sel],cust:{...cust},note:$("note").value,settled:false};
-  S.meals.push(nm);
+  S.meals.push(nm);if(S.hidePlaces&&nm.place.trim())S.hidePlaces=S.hidePlaces.filter(k=>k!==nm.place.trim().toLowerCase());
   $("amount").value="";$("place").value="";$("note").value="";cust={};save();render();
   toast("Meal added",(nm.place||"Meal")+" · "+f(nm.amount*(1+nm.tip/100))+" "+nm.cur+" · "+nm.who.length+(nm.who.length===1?" person":" people"),()=>{S.meals=S.meals.filter(m=>m.id!==nm.id);save();render();toast("Meal removed","Back to how it was")});
 };
+const CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const RENI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+function placeStats(){const m={},hid=S.hidePlaces||[];[...S.meals].sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id).forEach(z=>{const p=(z.place||"").trim();if(!p)return;const k=p.toLowerCase(),e=m[k]||(m[k]={n:p,c:0,l:""});e.c++;e.n=p;e.l=(z.date||"")+"_"+String(z.id).padStart(16,"0")});return Object.values(m).filter(e=>!hid.includes(e.n.toLowerCase()))}
+let placeList=[],pSheetList=[],pEditKey=null;
+function renderPlaces(quiet){
+ const pl=$("place"),q=pl.value.trim().toLowerCase(),all=placeStats();
+ const pill=all.length?`<button class="rp" id="placeOpen">${CLOCK}Recent places (${all.length})</button>`:"";
+ if(!q){const r=all.sort((a,b)=>b.l.localeCompare(a.l)).slice(0,5);placeList=r.map(z=>z.n);
+  $("placeRC").innerHTML=(r.length?'<div class="lb">Recent</div>'+r.map((z,i)=>`<div class="pc" data-pi="${i}">${esc(z.n)}</div>`).join(""):"")+pill;$("placeDD").className="dd";return}
+ $("placeRC").innerHTML=pill;
+ if(quiet===true){$("placeDD").className="dd";return}
+ const m=all.filter(z=>z.n.toLowerCase().includes(q)&&z.n.toLowerCase()!==q).sort((a,b)=>(b.n.toLowerCase().startsWith(q)-a.n.toLowerCase().startsWith(q))||b.c-a.c||b.l.localeCompare(a.l)).slice(0,5);
+ placeList=m.map(z=>z.n);
+ $("placeDD").innerHTML=m.map((z,i)=>{const k=z.n.toLowerCase().indexOf(q),n=z.n;return `<div class="it" data-pi="${i}"><b>${esc(n.slice(0,k))}<mark>${esc(n.slice(k,k+q.length))}</mark>${esc(n.slice(k+q.length))}</b><span>×${z.c}</span></div>`}).join("");
+ $("placeDD").className="dd"+(m.length?" on":"")}
+$("place").addEventListener("input",e=>{if(!e.isComposing)renderPlaces()});
+$("place").addEventListener("compositionend",()=>renderPlaces());
+$("place").addEventListener("focus",()=>renderPlaces());
+function pickPlace(n){$("place").value=n||"";$("place").blur();renderPlaces(true)}
+function renderPlaceSheet(){
+ const q=$("psearch").value.trim().toLowerCase();
+ const all=placeStats().sort((a,b)=>b.l.localeCompare(a.l)).filter(z=>!q||z.n.toLowerCase().includes(q));
+ pSheetList=all.map(z=>z.n);
+ $("plist2").innerHTML=all.map((z,i)=>{const ed=pEditKey===z.n.toLowerCase(),k=q?z.n.toLowerCase().indexOf(q):-1,n=k<0?esc(z.n):esc(z.n.slice(0,k))+"<mark>"+esc(z.n.slice(k,k+q.length))+"</mark>"+esc(z.n.slice(k+q.length));
+  return `<div class="sw" data-w="176"><div class="acts"><button class="rn" data-prn="${i}">${RENI}Rename</button><button class="dl" data-pdel="${i}">${XI}Remove</button></div>`
+  +(ed?`<div class="srow editing"><input class="pn" id="pen" maxlength="40" autocomplete="off" aria-label="Place name"><div class="pft"><button class="ghost" data-pcx>Cancel</button><button data-psv="${i}">Save</button></div></div>`
+   :`<div class="srow pcard" data-pp="${i}"><div class="pl"><div class="pnm">${n}</div><div class="mute">Last visit ${esc((z.l.split("_")[0])||"–")}</div></div><div class="pcn">×${z.c}</div></div>`)+`</div>`}).join("")||`<div class="mute" style="margin:14px 4px">${q?"No matching places":"No places yet. They appear after you add meals."}</div>`;
+ if(pEditKey){const e=$("pen");if(e){const o=all.find(z=>z.n.toLowerCase()===pEditKey);e.value=o?o.n:"";e.focus();e.select()}}}
+function savePlace(i){const old=pSheetList[i],v=($("pen").value||"").trim();
+ if(!v||v===old){pEditKey=null;return renderPlaceSheet()}
+ const ok=old.toLowerCase(),nk=v.toLowerCase();
+ if(nk!==ok&&placeStats().some(z=>z.n.toLowerCase()===nk)&&!confirm("\""+v+"\" already exists. Merge them? Visits will be combined."))return;
+ S.meals.forEach(m=>{if((m.place||"").trim().toLowerCase()===ok)m.place=v});
+ S.hidePlaces=(S.hidePlaces||[]).filter(k=>k!==nk);
+ pEditKey=null;save();render();renderPlaceSheet()}
+function openPlaces(){$("psearch").value="";pEditKey=null;renderPlaceSheet();$("placesheet").classList.add("open");$("placesheet").scrollTop=0;document.body.classList.add("lock")}
+function closePlaces(){$("placesheet").classList.remove("open");document.body.classList.remove("lock");pEditKey=null;renderPlaces(true)}
+$("placeDone").onclick=closePlaces;
+$("psearch").addEventListener("input",e=>{if(!e.isComposing)renderPlaceSheet()});$("psearch").addEventListener("compositionend",renderPlaceSheet);
+$("plist2").addEventListener("keydown",e=>{if(e.target.id!=="pen")return;if(e.key==="Enter"){e.preventDefault();const b=document.querySelector("[data-psv]");if(b)savePlace(+b.dataset.psv)}else if(e.key==="Escape"){pEditKey=null;renderPlaceSheet()}});
+$("plist2").addEventListener("click",e=>{if(window.swGuard&&window.swGuard())return;const b=e.target.closest("button");
+ if(b){if(b.dataset.prn!==undefined){pEditKey=pSheetList[+b.dataset.prn].toLowerCase();renderPlaceSheet()}
+  else if(b.dataset.pdel!==undefined){const n=pSheetList[+b.dataset.pdel];if(!confirm("Remove \""+n+"\" from your places?\n\nYour past meals stay as they are."))return;(S.hidePlaces=S.hidePlaces||[]).push(n.toLowerCase());save();renderPlaceSheet();renderPlaces(true)}
+  else if(b.dataset.psv!==undefined)savePlace(+b.dataset.psv);
+  else if(b.dataset.pcx!==undefined){pEditKey=null;renderPlaceSheet()}return}
+ const c=e.target.closest(".pcard");if(c&&!c.closest(".sw.rv")){const n=pSheetList[+c.dataset.pp];closePlaces();pickPlace(n)}});
+document.addEventListener("click",e=>{
+ if(e.target.closest("#placeOpen")){openPlaces();return}
+ const t=e.target.closest("[data-pi]");
+ if(t&&(t.closest("#placeDD")||t.closest("#placeRC"))){pickPlace(placeList[+t.dataset.pi]);return}
+ if(!e.target.closest(".pw"))$("placeDD").className="dd"});
+
 $("reset").onclick=()=>{if(!confirm("Reset the New meal form?\n\nEverything you typed and picked here will be cleared. Saved meals are not affected."))return;
   $("date").value=today();$("place").value="";$("amount").value="";$("cur").value="MOP";$("tip").value="0";$("payer").value="Me";$("mode").value="equal";$("note").value="";
-  sel=new Set(["Me"]);cust={};renderForm()};
+  sel=new Set(["Me"]);cust={};renderForm();renderPlaces()};
 $("copy").onclick=()=>{navigator.clipboard.writeText($("msg").textContent);$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy text",1200)};
 $("settle").onclick=()=>{const lab=balMonth==="all"?"all unsettled meals":balMonth;if(confirm("Mark "+lab+" as settled?")){S.meals.forEach(m=>{if(balMonth==="all"||m.date.slice(0,7)===balMonth)m.settled=true});save();render()}};
 $("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="lunch-ledger-backup.json";a.click()};
@@ -358,7 +436,7 @@ function renameData(i,nn){
   if(!nn)return "Name can't be empty.";
   if(nn===old)return "";
   if(BAD.test(nn))return "Please avoid quotes and < > & in names.";
-  if(nn.toLowerCase()==="me"||S.people.some((p,j)=>j!==i&&p.n.toLowerCase()===nn.toLowerCase()))return "That name is already used.";
+  if(meTaken(nn)||S.people.some((p,j)=>j!==i&&p.n.toLowerCase()===nn.toLowerCase()))return "That name is already used.";
   S.people[i].n=nn;
   const rk=o=>{if(o&&Object.prototype.hasOwnProperty.call(o,old)){o[nn]=o[old];delete o[old]}};
   S.meals.forEach(m=>{if(m.payer===old)m.payer=nn;m.who=m.who.map(x=>x===old?nn:x);rk(m.cust);rk(m.sp)});
@@ -378,14 +456,14 @@ function renamePerson(i,nn){
 }
 function renderPlist(){
   const P=S.people,left=P.length-pShow,more=left>0,less=pShow>10&&P.length>10;
-  $("plist").innerHTML=P.slice(0,pShow).map(p=>`<div class="crow"><div><span>${esc(p.n)}</span>${(p.t&&p.t.length)?`<div class="tgs">${S.tags.filter(x=>p.t.includes(x.id)).map(x=>`<span class="tgc">${esc(x.n)}</span>`).join("")}</div>`:""}</div><em class="tag">${cl(p.c)}</em></div>`).join("")
+  $("plist").innerHTML=P.slice(0,pShow).map(p=>`<div class="crow"><div><span>${esc(dn(p.n))}</span>${(p.t&&p.t.length)?`<div class="tgs">${S.tags.filter(x=>p.t.includes(x.id)).map(x=>`<span class="tgc">${esc(x.n)}</span>`).join("")}</div>`:""}</div><em class="tag">${cl(p.c)}</em></div>`).join("")
    +((more||less)?`<div class="btns">${more?`<button class="mb" id="pm">Show ${Math.min(10,left)} more</button>`:""}${left>10?`<button class="mb" id="pa">Show all ${P.length}</button>`:""}${less?`<button class="mb" id="pl">Show less</button>`:""}</div>`:"");
   if($("pm"))$("pm").onclick=()=>{pShow+=10;renderPlist()};
   if($("pa"))$("pa").onclick=()=>{pShow=P.length;renderPlist()};
   if($("pl"))$("pl").onclick=()=>{pShow=10;renderPlist()};
   $("peopleEdit").textContent=`Edit & reorder (${P.length})`;
 }
-function renderPre(){$("spre").innerHTML='<label>Who shared it (preview)</label><div class="chips">'+S.people.map((p,i)=>`<span class="pchip${i===0?" on":""}">${esc(p.n)}</span>`).join("")+'</div>'}
+function renderPre(){$("spre").innerHTML='<label>Who shared it (preview)</label><div class="chips">'+S.people.map((p,i)=>`<span class="pchip${i===0?" on":""}">${esc(dn(p.n))}</span>`).join("")+'</div>'}
 const SB=document.getElementById("sbox");
 const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const FI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V9M6.5 14.5L12 9l5.5 5.5"/></svg>';
@@ -398,9 +476,15 @@ function renderSheet(quiet){
   const sl=$("slist");sl.classList.toggle("quiet",!!quiet);
   $("stagchips").innerHTML=S.tags.length?S.tags.map(x=>`<span class="pchip">${esc(x.n)}</span>`).join(""):'<span class="mute">No tags yet</span>';$("tagsOpen").textContent="Manage tags ("+S.tags.length+")";renderPre();if(!$("snewcur").innerHTML)$("snewcur").innerHTML=curOpts("MOP");
   $("slist").innerHTML=S.people.map((p,i)=>i===0
-   ?`<div class="srow me"><div><b>Me</b><span class="mute">Always first</span></div><div class="sctl"><select class="spc" data-i="0">${curOpts(p.c)}</select></div></div>`
+   ?`<div class="srow me"><input class="mn" id="meName" maxlength="24" autocomplete="off" aria-label="Your name"><div class="mrow"><span class="mute">Always first · your name</span><div class="sctl"><select class="spc" data-i="0">${curOpts(p.c)}</select></div></div></div>`
    :`<div class="sw"><button class="dl" data-del="${i}" aria-label="Remove">${XI}Delete</button><div class="srow"><input class="sn" data-i="${i}" maxlength="24" autocomplete="off" aria-label="Name"><div class="sctl"><select class="spc" data-i="${i}">${curOpts(p.c)}</select><button class="ghost ic" data-first="${i}"${i<2?" disabled":""} aria-label="Move to first">${FI}</button><button class="ghost ic" data-up="${i}"${i<2?" disabled":""} aria-label="Move up">↑</button><button class="ghost ic" data-dn="${i}"${i===n-1?" disabled":""} aria-label="Move down">↓</button></div>${tagRow(p,i)}</div></div>`).join("");
   {const f0=$("slist").firstElementChild;if(f0)f0.after(SB)}
+  {const mi=$("meName");if(mi){mi.value=S.meName||"Me";mi.onchange=()=>{const v=mi.value.trim();
+    if(!v||v.toLowerCase()==="me")delete S.meName;
+    else if(BAD.test(v)){alert("Please avoid quotes and < > & in names.");mi.value=S.meName||"Me";return}
+    else if(S.people.some((q,j)=>j>0&&q.n.toLowerCase()===v.toLowerCase())){alert("That name is already used.");mi.value=S.meName||"Me";return}
+    else S.meName=v;
+    mi.value=S.meName||"Me";save();render();renderPre()}}}
   document.querySelectorAll("#slist .sn").forEach(inp=>{const i=+inp.dataset.i;inp.value=S.people[i].n;inp.onchange=()=>{if(!renamePerson(i,inp.value))inp.value=S.people[i].n;renderPre()}});
   document.querySelectorAll("#slist .spc").forEach(s=>s.onchange=()=>{S.people[+s.dataset.i].c=s.value;save();render()});
   const mv=(i,j)=>{const t=S.people[i];S.people[i]=S.people[j];S.people[j]=t;save();render();renderSheet()};
@@ -438,14 +522,14 @@ $("peopleEdit").onclick=()=>{renderSheet();$("sheet").classList.add("open");$("s
 $("saddp").onclick=()=>{const n=$("snewname").value.trim();
   if(!n)return $("snewname").focus();
   if(BAD.test(n))return alert("Please avoid quotes and < > & in names.");
-  if(n.toLowerCase()==="me"||S.people.some(p=>p.n.toLowerCase()===n.toLowerCase()))return alert("That name is already used.");
+  if(meTaken(n)||S.people.some(p=>p.n.toLowerCase()===n.toLowerCase()))return alert("That name is already used.");
   S.people.push({n,c:$("snewcur").value});$("snewname").value="";save();render();renderSheet();$("snewname").focus()};
 $("snewname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("saddp").click()}});
 $("sheetDone").onclick=()=>{$("sheet").classList.remove("open");document.body.classList.remove("lock");render()};
 $("addp").onclick=()=>{const n=$("newname").value.trim();
   if(!n)return;
   if(BAD.test(n))return alert("Please avoid quotes and < > & in names.");
-  if(n.toLowerCase()==="me"||S.people.some(p=>p.n.toLowerCase()===n.toLowerCase()))return alert("That name is already used.");
+  if(meTaken(n)||S.people.some(p=>p.n.toLowerCase()===n.toLowerCase()))return alert("That name is already used.");
   S.people.push({n,c:$("newcur").value});$("newname").value="";save();render()};
 (function(){
  document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||b.classList.contains("segb")||b.disabled)return;
@@ -461,26 +545,33 @@ $("addp").onclick=()=>{const n=$("newname").value.trim();
  document.querySelectorAll(".card").forEach((c,i)=>{c.classList.add("reveal");c.style.transitionDelay=Math.min(i,3)*70+"ms";io.observe(c)});
 })();
 (function(){
- const tt=$("totop"),shs=[$("sheet"),$("tagsheet")];
- const act=()=>$("tagsheet").classList.contains("open")?$("tagsheet"):$("sheet").classList.contains("open")?$("sheet"):null;
+ const tt=$("totop"),shs=[$("sheet"),$("tagsheet"),$("placesheet")];
+ const act=()=>shs.slice().reverse().find(x=>x.classList.contains("open"))||null;
  const upd=()=>{const a=act();tt.classList.toggle("show",(a?a.scrollTop:window.scrollY)>300)};
  addEventListener("scroll",upd,{passive:true});shs.forEach(x=>x.addEventListener("scroll",upd,{passive:true}));
  tt.onclick=()=>{(act()||window).scrollTo({top:0,behavior:"smooth"})};
- ["peopleEdit","sheetDone","tagsOpen","tagDone"].forEach(id=>$(id).addEventListener("click",()=>setTimeout(upd,60)));
+ ["peopleEdit","sheetDone","tagsOpen","tagDone","placeDone"].forEach(id=>$(id).addEventListener("click",()=>setTimeout(upd,60)));
+ document.addEventListener("click",e=>{if(e.target.closest("#placeOpen,.pcard"))setTimeout(upd,60)});
 })();
 (function(){
- let g=null,op=null;
+ let g=null,op=null,lastDrag=0,lastClose=0;
+ const WD=w=>+w.dataset.w||104;
  const set=(w,x)=>{w.classList.toggle("rv",x<0);w.querySelector(".srow").style.setProperty("--x",x+"px")};
  const closeOp=()=>{if(op){set(op,0);op=null}};
+ window.swGuard=()=>Date.now()-lastDrag<350||Date.now()-lastClose<350;
  document.addEventListener("pointerdown",e=>{const w=e.target.closest(".sw");if(op&&w!==op)closeOp();
-  if(!w||e.target.closest("button"))return;g={w,x0:e.clientX,y0:e.clientY,base:op===w?-104:0,dx:0,on:false}},true);
+  if(!w||e.target.closest("button,.editing"))return;g={w,pid:e.pointerId,x0:e.clientX,y0:e.clientY,base:op===w?-WD(w):0,dx:0,on:false}},true);
+ document.addEventListener("selectstart",e=>{if(g)e.preventDefault()});
  document.addEventListener("pointermove",e=>{if(!g)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;
-  if(!g.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){g.on=true;g.w.classList.add("drag");const a=document.activeElement;if(a&&a.blur)a.blur()}else return}
-  g.dx=dx;set(g.w,Math.max(-130,Math.min(0,g.base+dx)))});
- const end=()=>{if(!g)return;const o=g;g=null;if(!o.on){if(op===o.w)closeOp();return}
-  o.w.classList.remove("drag");const x=Math.max(-130,Math.min(0,o.base+o.dx));
-  if(x<-52){set(o.w,-104);op=o.w}else{set(o.w,0);if(op===o.w)op=null}};
- document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);document.addEventListener("touchend",()=>setTimeout(()=>{if(g)end()},50),{passive:true});document.addEventListener("visibilitychange",()=>{g=null});
+  if(!g.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){g.on=true;g.w.classList.add("drag");document.body.classList.add("nosel");const s=getSelection();if(s)s.removeAllRanges();try{g.w.setPointerCapture(g.pid)}catch(_){}const a=document.activeElement;if(a&&a.blur)a.blur()}else return}
+  g.dx=dx;set(g.w,Math.max(-WD(g.w)-26,Math.min(0,g.base+dx)))});
+ const end=()=>{if(!g)return;const o=g;g=null;document.body.classList.remove("nosel");
+  if(!o.on){if(op===o.w){closeOp();lastClose=Date.now()}return}
+  lastDrag=Date.now();o.w.classList.remove("drag");const W=WD(o.w),x=Math.max(-W-26,Math.min(0,o.base+o.dx));
+  if(x<-W*0.5){set(o.w,-W);op=o.w}else{set(o.w,0);if(op===o.w)op=null}};
+ document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+ document.addEventListener("lostpointercapture",()=>{if(g&&g.on)end()});
+ document.addEventListener("touchend",()=>setTimeout(()=>{if(g)end()},50),{passive:true});document.addEventListener("visibilitychange",()=>{g=null});
 })();
 (function(){
  const inp=$("ssearch"),info=$("sinfo");let ms=[],mi=0;
