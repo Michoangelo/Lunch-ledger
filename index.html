@@ -64,7 +64,7 @@ button.ic{width:46px;flex:0 0 46px;padding:0;font-size:18px}
 .crow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
 .crow:last-child{border-bottom:0}
 .tag{font-style:normal;font-size:12px;font-weight:700;border:1.5px solid var(--ob);border-radius:99px;padding:3px 10px}
-details>summary{list-style:none;cursor:pointer;position:relative;padding-right:24px}
+details>summary{list-style:none;cursor:pointer;position:relative;padding-right:36px}
 details>summary::-webkit-details-marker{display:none}
 details>summary:after{content:"";position:absolute;right:4px;top:.5em;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .3s}
 details[open]>summary:after{transform:rotate(-135deg)}
@@ -88,6 +88,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .totop.show{opacity:1;transform:none;pointer-events:auto}.totop.show:active{transform:scale(.88)}.totop svg{width:24px;height:24px}.ic svg{width:19px;height:19px;display:block;margin:auto}
 .sbox{position:sticky;top:0;z-index:6;background:var(--bg);padding:10px 0 6px;margin:0}.sbox input{border-radius:99px;padding:0 18px}.sbox .mute{min-height:18px;margin:6px 6px 0}
 .srow.hit{border-color:var(--ob);box-shadow:0 0 0 3px var(--acc)}
+.bo-lbl{margin:22px 0 12px;font-size:13px}.bo-big{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.bo-big span{background:var(--acc);color:#111;border-radius:12px;padding:2px 12px;display:inline-block}.bo-big.ok{font-size:26px}
+.bo-sub{margin-top:12px;font-size:13px}.bo-list{margin-top:22px}
+.bo-row{display:flex;align-items:center;gap:10px;padding:16px 2px;border-top:1px solid var(--line)}
+.bo-nm{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}.bo-a{text-align:right}.bo-a div:first-child{font-weight:700}.bo-a .mute{margin-top:3px}
+.bo-grp{margin:22px 2px 2px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.bo-red{color:var(--red)}
+.bo-sep{height:1px;background:var(--line);margin:24px 0 4px}
 .tgs{margin-top:1px}.tgc{display:inline-block;font-size:12px;font-weight:600;border:1.5px solid var(--ob);border-radius:99px;padding:2px 10px;margin:5px 5px 0 0}
 .sw{position:relative;margin:10px 0;border-radius:18px;overflow:hidden}
 .sw .srow{position:relative;margin:0;transform:translateX(var(--x,0px));transition:transform .28s cubic-bezier(.2,.9,.3,1),box-shadow .3s,border-color .3s;touch-action:pan-y}
@@ -109,7 +116,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div>
-<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.2 · Local only</span></header>
+<header class="top"><div class="logo"><i></i>Lunch Ledger</div><span class="pill">V2.3 · Local only</span></header>
 
 <div class="card"><h2>New meal</h2>
 <div class="row"><div class="fix2"><label>Date</label><input type="date" id="date"></div>
@@ -137,10 +144,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 <button class="ghost" id="peopleEdit" style="margin-top:12px">Edit &amp; reorder</button></div>
 
 <div class="card"><h2>Balances vs me (unsettled)</h2>
+<label style="margin-top:6px">Showing</label><select id="balmonth"></select>
+<div id="bal"></div>
+<div class="bo-sep"></div>
 <div class="row"><div><label>Base currency for rates</label><select id="base"></select></div>
 <div><label>Month filter (my spending)</label><input type="month" id="month"></div></div>
-<label>Settle month</label><select id="balmonth"></select>
-<div id="bal"></div>
 <label>Message to copy</label><pre id="msg"></pre>
 <div class="row"><button id="copy">Copy text</button><button class="ghost" id="settle">Mark month settled</button></div></div>
 
@@ -257,7 +265,7 @@ function renderMeals(){
       out+=`<h2 style="margin-top:12px">${y}</h2>`;
       years[y].forEach(k=>{
         let tot=0,my=0;g[k].forEach(m=>{tot+=conv(m.amount*(1+m.tip/100),m.cur,S.base);my+=conv(shares(m).Me||0,m.cur,S.base)});
-        out+=`<details${k===cm?" open":""}><summary style="cursor:pointer;padding:6px 0"><b>${k}</b> · ${g[k].length} meals · total ${f(tot)} ${S.base} · mine ${f(my)}</summary>${g[k].map(mealRow).join("")}<button class="sm ghost" data-sm="${k}" style="margin:6px 0">${g[k].every(m=>m.settled)?"Reopen month":"Settle this month"}</button></details>`;
+        out+=`<details${k===cm?" open":""}><summary style="cursor:pointer;padding-block:6px"><b>${k}</b> · ${g[k].length} meals · total ${f(tot)} ${S.base} · mine ${f(my)}</summary>${g[k].map(mealRow).join("")}<button class="sm ghost" data-sm="${k}" style="margin:6px 0">${g[k].every(m=>m.settled)?"Reopen month":"Settle this month"}</button></details>`;
       });
     }
   }
@@ -280,17 +288,23 @@ function balances(){
     if(m.payer==="Me"){for(const p in sh)if(p!=="Me"&&ok(p))(pair[p]=pair[p]||{})[m.cur]=((pair[p]||{})[m.cur]||0)+sh[p]}
     else if(sh.Me!==undefined&&ok(m.payer)){(pair[m.payer]=pair[m.payer]||{})[m.cur]=((pair[m.payer]||{})[m.cur]||0)-sh.Me}
   });
-  let rows="",msg=[`Lunch balances – ${balMonth==="all"?"all unsettled":balMonth}`];
+  const owe=[],iow=[],msg=[`Lunch balances – ${balMonth==="all"?"all unsettled":balMonth}`];
   S.people.filter(p=>p.n!=="Me").forEach(p=>{
     const d=pair[p.n];if(!d)return;
     let net=0;for(const c in d)net+=conv(d[c],c,"MOP");
     const inP=conv(net,"MOP",p.c),inB=conv(net,"MOP",S.base);
     const txt=net>=0?`${p.n} owes you ${f(inP)} ${p.c}`:`You owe ${p.n} ${f(-inP)} ${p.c}`;
-    rows+=`<tr><td>${p.n}</td><td>${net>=0?"owes me":"I owe"}</td><td>${f(Math.abs(inP))} ${p.c}</td><td class="mute">${f(Math.abs(inB))} ${S.base}</td><td><button class="sm ghost" data-sp="${p.n}">Settled</button></td></tr>`;
+    (net>=0?owe:iow).push({n:p.n,c:p.c,v:Math.abs(inP),b:Math.abs(inB)});
     msg.push(`${txt} (≈ ${f(Math.abs(net))} MOP)`);
   });
-  $("bal").innerHTML=rows?`<table><tr><th>Friend</th><th></th><th>In their currency</th><th>Base</th><th></th></tr>${rows}</table>`:'<div class="mute">All settled 🎉</div>';
-  $("msg").textContent=rows?msg.join("\n"):"Nothing outstanding.";
+  owe.sort((x,y)=>y.b-x.b);iow.sort((x,y)=>y.b-x.b);
+  const row=(x,neg)=>`<div class="bo-row"><div class="bo-nm">${esc(x.n)}</div><div class="bo-a"><div${neg?' class="bo-red"':""}>${f(x.v)} ${x.c}</div>${x.c!==S.base?`<div class="mute">${f(x.b)} ${S.base}</div>`:""}</div><button class="sm ghost" data-sp="${esc(x.n)}">Settled</button></div>`;
+  const tot=owe.reduce((a,x)=>a+x.b,0),io=iow.reduce((a,x)=>a+x.b,0),any=owe.length||iow.length;
+  $("bal").innerHTML=!any?'<div class="bo-lbl mute">People owe me</div><div class="bo-big ok">All settled 🎉</div>'
+   :(owe.length?`<div class="bo-lbl mute">People owe me</div><div class="bo-big"><span>${f(tot)} ${S.base}</span></div><div class="bo-sub mute">from ${owe.length} ${owe.length===1?"person":"people"}</div><div class="bo-list">${owe.map(x=>row(x,false)).join("")}</div>`
+    :'<div class="bo-lbl mute">People owe me</div><div class="bo-big ok">Nobody right now</div>')
+   +(iow.length?`<div class="bo-grp">I owe · <span class="bo-red">${f(io)} ${S.base}</span></div>${iow.map(x=>row(x,true)).join("")}`:"");
+  $("msg").textContent=any?msg.join("\n"):"Nothing outstanding.";
   document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{const n=b.dataset.sp,lab=balMonth==="all"?"all unsettled months":balMonth;if(!confirm("Mark "+n+" as paid for "+lab+"?"))return;S.meals.forEach(m=>{if(!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)&&(m.payer===n||m.who.includes(n))){(m.sp=m.sp||{})[n]=true}});save();render()});
 }
 function mine(){
