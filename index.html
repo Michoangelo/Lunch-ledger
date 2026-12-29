@@ -121,6 +121,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .srow.editing{cursor:default}.srow.editing .pn{font-weight:700;margin:0}.pft{display:flex;gap:10px;margin-top:10px;justify-content:flex-end}.pft button{width:auto;height:36px;padding:0 18px;border-radius:99px;font-size:14px}
 body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!important}.sw .srow:not(.editing){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #psbox{margin-top:4px}
+.bo-ok{background:var(--acc);color:#111;border-radius:99px;padding:3px 12px;margin-left:4px;display:inline-block;font-size:14px;font-weight:800;letter-spacing:.01em;text-transform:none;line-height:1.2;vertical-align:middle}
+.bo-grp{margin-bottom:6px}.bo-grp.sec{margin:30px 0 0;padding:20px 2px 0;border-top:1px solid var(--line)}.bo-grp.sec .bo-ok,.bo-grp.sec .bo-red{margin-left:6px}.bo-grp+.bo-row{border-top:0}.ghost[hidden]{display:none}
+#preForm{margin:16px 0 6px}#preForm input,#preForm select{margin-top:0}.psum{display:flex;align-items:center;gap:12px}.psum .pl{flex:1;min-width:0}.psum .pnm{font-weight:700;font-size:16px;overflow-wrap:anywhere}.psum .big{font-weight:800;font-size:20px;background:var(--acc);color:#111;border-radius:10px;padding:2px 10px;white-space:nowrap}.psum .big.z{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
 .editbar{margin:10px 0 2px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--ob);background:var(--card2);font-size:14px}.editbar[hidden]{display:none}.editbar .warn{color:var(--red);font-size:13px;margin-top:4px}
 #formCard.editing{box-shadow:0 0 0 2px var(--acc)}
 .card>h2{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:0 0 6px;line-height:1.2}
@@ -194,6 +197,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <div class="card"><h2>Balances vs me (unsettled)</h2>
 <label style="margin-top:6px">Showing</label><select id="balmonth"></select>
 <div id="bal"></div>
+<button class="ghost" id="preOpen" style="margin-top:14px">Prepaid</button>
 <div class="bo-sep"></div>
 <div class="row"><div><label>Base currency for rates</label><select id="base"></select></div>
 <div><label>Month filter (my spending)</label><input type="month" id="month"></div></div>
@@ -209,7 +213,15 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <div class="card"><h2>Meals</h2><div class="row" style="margin-bottom:8px"><button class="ghost" id="tabM">By month</button><button class="ghost" id="tabA">All</button></div><div id="meals"></div>
 <div class="row" style="margin-top:8px"><button class="ghost" id="export">Export backup</button><button class="ghost" id="import">Import backup</button></div></div>
 
-<footer class="ver"><span class="pill">V2.10 · <span>Local only</span></span><span class="pill" id="offs" hidden></span></footer>
+<div class="sheet" id="presheet"><div class="sheet-in"><div class="sheet-hd"><h1>Prepaid</h1><button id="preDone">Done</button></div>
+<div class="mute">Money a friend gives you in advance. It automatically covers their share of your meals, oldest first, and shows what is left. Swipe an entry left to delete it.</div>
+<div class="srow" id="preForm"><label style="margin-top:0">Friend</label><select id="prePerson"></select>
+<div class="row"><div><label>Amount</label><input id="preAmt" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 500"></div><div class="fix"><label>Currency</label><select id="preCur"></select></div></div>
+<div class="chips" style="margin-top:12px"><div class="chip on" data-pk="in">Received</div><div class="chip" data-pk="out">Refunded</div></div>
+<div class="row"><div class="fix2"><label>Date</label><input type="date" id="preDate"></div><div><label>Note (optional)</label><input id="preNote" autocomplete="off"></div></div>
+<div class="row" style="margin-top:14px;align-items:stretch"><button class="ghost" id="preCancel" hidden style="flex:0 0 30%">Cancel</button><button id="preAdd">Add prepaid</button></div></div>
+<div id="preSum"></div><div id="preList"></div></div></div>
+<footer class="ver"><span class="pill">v2.13 · <span>Local only</span></span><span class="pill" id="offs" hidden></span></footer>
 
 <div class="sheet" id="sheet"><div class="sheet-in"><div class="sheet-hd"><h1>People</h1><button id="sheetDone">Done</button></div>
 <div class="mute">Rename, reorder, or change currency. This order is also used in "Who shared it". Renaming updates your past meals too. Swipe a person left to delete.</div>
@@ -234,7 +246,7 @@ const DEF_RATES={MOP:1,CNY:1.11,HKD:1.03,USD:8.05,JPY:0.052,TWD:0.25,KRW:0.0058,
 const FLAG={MOP:"🇲🇴",CNY:"🇨🇳",HKD:"🇭🇰",USD:"🇺🇸",JPY:"🇯🇵",TWD:"🇹🇼",KRW:"🇰🇷",EUR:"🇪🇺",GBP:"🇬🇧",SGD:"🇸🇬",THB:"🇹🇭",VND:"🇻🇳"};
 const cl=c=>(FLAG[c]?FLAG[c]+" ":"")+c;
 const $=id=>document.getElementById(id);
-const Z={"Local only": "只存於本機", "Lunch Ledger": "午餐帳本", "New meal": "新增用餐", "Edit meal": "編輯用餐", "Date": "日期", "Place": "地點", "Amount": "金額", "Currency": "貨幣", "Add items with + or commas, e.g. 23+45 or 23,45": "可用 + 或逗號加總,例如 23+45 或 23,45", "Paid by": "付款人", "Tip %": "小費 %", "Split type": "分攤方式", "Equal": "平均", "Percent": "按比例", "Exact": "指定金額", "Exact amounts": "指定金額", "Who shared it (tap)": "分攤人(點選)", "Note (optional)": "備註(選填)", "Reset": "重設", "Add meal": "新增用餐", "Save changes": "儲存修改", "Cancel": "取消", "People": "朋友", "Add a friend": "新增朋友", "Add friend": "新增朋友", "Currency = how that friend wants to see what they owe.": "貨幣 = 該朋友想用哪種貨幣查看欠款。", "Edit & reorder": "編輯及排序", "Edit & reorder ({0})": "編輯及排序({0})", "Balances vs me (unsettled)": "與我的結餘(未結清)", "Showing": "顯示", "Base currency for rates": "匯率基準貨幣", "Month filter (my spending)": "月份篩選(我的消費)", "Message to copy": "要複製的訊息", "Copy text": "複製文字", "Mark month settled": "標記本月已結清", "My lunch spending": "我的午餐消費", "Exchange rates": "匯率", "1 unit of currency = ? MOP. Defaults are rough; edit to match your bank or card rate.": "1 單位貨幣 = ? MOP。預設值只是粗略估算,請按你的銀行或信用卡匯率修改。", "Meals": "用餐記錄", "By month": "按月", "All": "全部", "Export backup": "匯出備份", "Import backup": "匯入備份", "Done": "完成", "Rename, reorder, or change currency. This order is also used in \"Who shared it\". Renaming updates your past meals too. Swipe a person left to delete.": "重新命名、排序或更改貨幣。此順序亦會用於「分攤人」。重新命名會同時更新過往用餐記錄。向左滑動可刪除朋友。", "Add a person": "新增朋友", "Add": "新增", "Tags": "標籤", "Manage tags": "管理標籤", "Manage tags ({0})": "管理標籤({0})", "Add, rename, reorder or delete tags. This order is used everywhere. Swipe a tag left to delete it; deleting removes it from everyone.": "新增、重新命名、排序或刪除標籤。此順序會全站通用。向左滑動標籤即可刪除;刪除後會從所有人身上移除。", "Add a tag": "新增標籤", "Undo": "復原", "Places": "地點", "Built from your saved meals, last visit on top. Tap a place to use it. Swipe a card left to rename it or remove it. Removing only hides it here; your meals stay as they are.": "根據你已儲存的用餐記錄整理,最近到訪的排最上。點選地點即可使用。向左滑動卡片可重新命名或移除。移除只會在此隱藏,你的用餐記錄不受影響。", "Tea restaurant": "茶餐廳", "e.g. 23+45": "例如 23+45", "Name": "名稱", "Find a friend": "搜尋朋友", "Find a place": "搜尋地點", "Back to top": "返回頂部", "Language": "語言", "% e.g. 100/3": "% 例如 100/3", "e.g. 23,34,45": "例如 23,34,45", "(my share)": "(我的份額)", "(own share)": "(自己的份額)", "+ Tag": "+ 標籤", "+{0} more": "+{0} 更多", "1 match": "1 個結果", "All settled 🎉": "全部結清 🎉", "All unsettled months": "所有未結清月份", "Always first · your name": "固定排第一 · 你的名稱", "Back to how it was": "已還原", "Bill {0} {1}": "帳單 {0} {1}", "Bill {0} {1} + {2}% tip = {3} {1}": "帳單 {0} {1} + {2}% 小費 = {3} {1}", "Copied ✓": "已複製 ✓", "Copy": "複製", "Delete": "刪除", "Delete tag": "刪除標籤", "Delete tag \"{0}\"? It will be removed from everyone.": "刪除標籤「{0}」?會從所有人身上移除。", "Drop your current edit and edit this meal instead?": "放棄目前的編輯,改為編輯這筆用餐?", "Edit": "編輯", "Edit cancelled": "已取消編輯", "Edit undone": "已復原編輯", "Editing": "編輯中", "Enter a valid amount and tap who shared.": "請輸入有效金額,並點選分攤人。", "Everything you typed and picked here will be cleared. Saved meals are not affected.": "你在這裡輸入和選擇的內容都會清除。已儲存的用餐記錄不受影響。", "I owe": "我欠", "Last visit {0}": "最近到訪 {0}", "Lunch balances – {0}": "午餐結餘 – {0}", "Mark all settled": "全部標記為已結清", "Mark {0} as paid for {1}?": "將 {0} 標記為已付清({1})?", "Mark {0} as settled?": "將 {0} 標記為已結清?", "Mark {0} settled": "標記 {0} 已結清", "Me": "我", "Me can't be renamed.": "「我」不能重新命名。", "Meal": "用餐", "Meal added": "已新增用餐", "Meal removed": "已移除用餐", "Meal updated": "已更新用餐", "Move down": "下移", "Move to first": "移到最前", "Move up": "上移", "Name can't be empty.": "名稱不能留空。", "No changes were saved": "沒有儲存任何修改", "No date": "無日期", "No match": "找不到", "No matching places": "找不到相符地點", "No meals yet.": "暫時未有用餐記錄。", "No places yet. They appear after you add meals.": "暫時未有地點。新增用餐後就會出現。", "No tags yet": "暫時未有標籤", "No tags yet. Add your first one above.": "暫時未有標籤。請在上方新增第一個。", "No tags yet. Use Manage tags above.": "暫時未有標籤。請用上方的「管理標籤」。", "Nobody right now": "目前沒有人欠你", "Note:": "備註:", "Nothing outstanding.": "沒有未結清款項。", "One of the split amounts is not a valid calculation.": "其中一個分攤金額不是有效的計算式。", "Paid by: {0} · Split: {1} ({2})": "付款人:{0} · 分攤:{1}({2})", "People owe me": "朋友欠我", "Place name": "地點名稱", "Please avoid quotes and < > & in names.": "名稱請避免使用引號及 < > &。", "Rate:": "匯率:", "Recent": "最近", "Recent places ({0})": "最近地點({0})", "Remove": "移除", "Remove \"{0}\" from your places?": "要將「{0}」從地點清單移除嗎?", "Remove {0} from your list?": "要將 {0} 從名單移除嗎?", "Rename": "重新命名", "Reopen month": "重新開放此月", "Replace what is in the New meal form with this meal?": "要用這筆用餐取代「新增用餐」表單現有的內容嗎?", "Reset the New meal form?": "要重設「新增用餐」表單嗎?", "Save": "儲存", "Settle their balance first: removed people no longer show in Balances. Past meals stay in your history.": "請先結清對方的款項:移除後他們不會再出現在結餘中。過往用餐記錄會保留。", "Settle this month": "結清此月", "Settled": "已結清", "Show all {0}": "顯示全部 {0}", "Show less": "收起", "Show {0} more": "再顯示 {0} 個", "Tag name": "標籤名稱", "Tap to add or remove": "點選以新增或移除", "That name is already used.": "這個名稱已被使用。", "That tag already exists.": "這個標籤已存在。", "This meal is already marked paid. Saving can change what people owe.": "這筆用餐已標記為已付款。儲存修改可能會改變欠款金額。", "Who shared it (preview)": "分攤人(預覽)", "You owe {0} {1} {2}": "你欠{0} {1} {2}", "Your name": "你的名稱", "Your past meals stay as they are.": "你過往的用餐記錄不會改變。", "\"{0}\" already exists. Merge them? Visits will be combined.": "「{0}」已存在。要合併嗎?到訪次數會合計。", "across {0} meals": "共 {0} 餐", "all unsettled": "所有未結清", "all unsettled meals": "所有未結清用餐", "all unsettled months": "所有未結清月份", "avg {0} {1}": "平均 {0} {1}", "from {0}": "來自{0}", "owes {0}": "欠{0}", "paid by {0}": "{0}付款", "paid the bill": "付了帳單", "you": "你", "you owe {0}": "你欠{0}", "{0} of {1} · Enter for next": "第 {0} / {1} 個 · 按 Enter 看下一個", "{0} owes {1} {2} {3}": "{0}欠{1} {2} {3}", "{0} · {1} meals · total {2} {3} · mine {4}": "{0} · {1} 餐 · 合計 {2} {3} · 我的 {4}", "✅ paid": "✅ 已付", "1 person": "1 人", "{0} people": "{0} 人", "Offline ready": "可離線使用", "Offline · saved on this phone": "離線中 · 資料儲存在這部手機", "Delete this meal?": "要刪除這筆用餐嗎?", "This can't be undone.": "刪除後無法還原。", "Marked as settled": "已標記為已結清", "{0} meals": "{0} 餐", "Settle undone": "已復原結清", "Month settled": "已結清此月", "Month reopened": "已重新開放此月", "{0} marked as paid": "{0} 已標記為已付清"};
+const Z={"Local only": "只存於本機", "Lunch Ledger": "午餐帳本", "New meal": "新增用餐", "Edit meal": "編輯用餐", "Date": "日期", "Place": "地點", "Amount": "金額", "Currency": "貨幣", "Add items with + or commas, e.g. 23+45 or 23,45": "可用 + 或逗號加總,例如 23+45 或 23,45", "Paid by": "付款人", "Tip %": "小費 %", "Split type": "分攤方式", "Equal": "平均", "Percent": "按比例", "Exact": "指定金額", "Exact amounts": "指定金額", "Who shared it (tap)": "分攤人(點選)", "Note (optional)": "備註(選填)", "Reset": "重設", "Add meal": "新增用餐", "Save changes": "儲存修改", "Cancel": "取消", "People": "朋友", "Add a friend": "新增朋友", "Add friend": "新增朋友", "Currency = how that friend wants to see what they owe.": "貨幣 = 該朋友想用哪種貨幣查看欠款。", "Edit & reorder": "編輯及排序", "Edit & reorder ({0})": "編輯及排序({0})", "Balances vs me (unsettled)": "與我的結餘(未結清)", "Showing": "顯示", "Base currency for rates": "匯率基準貨幣", "Month filter (my spending)": "月份篩選(我的消費)", "Message to copy": "要複製的訊息", "Copy text": "複製文字", "Mark month settled": "標記本月已結清", "My lunch spending": "我的午餐消費", "Exchange rates": "匯率", "1 unit of currency = ? MOP. Defaults are rough; edit to match your bank or card rate.": "1 單位貨幣 = ? MOP。預設值只是粗略估算,請按你的銀行或信用卡匯率修改。", "Meals": "用餐記錄", "By month": "按月", "All": "全部", "Export backup": "匯出備份", "Import backup": "匯入備份", "Done": "完成", "Rename, reorder, or change currency. This order is also used in \"Who shared it\". Renaming updates your past meals too. Swipe a person left to delete.": "重新命名、排序或更改貨幣。此順序亦會用於「分攤人」。重新命名會同時更新過往用餐記錄。向左滑動可刪除朋友。", "Add a person": "新增朋友", "Add": "新增", "Tags": "標籤", "Manage tags": "管理標籤", "Manage tags ({0})": "管理標籤({0})", "Add, rename, reorder or delete tags. This order is used everywhere. Swipe a tag left to delete it; deleting removes it from everyone.": "新增、重新命名、排序或刪除標籤。此順序會全站通用。向左滑動標籤即可刪除;刪除後會從所有人身上移除。", "Add a tag": "新增標籤", "Undo": "復原", "Places": "地點", "Built from your saved meals, last visit on top. Tap a place to use it. Swipe a card left to rename it or remove it. Removing only hides it here; your meals stay as they are.": "根據你已儲存的用餐記錄整理,最近到訪的排最上。點選地點即可使用。向左滑動卡片可重新命名或移除。移除只會在此隱藏,你的用餐記錄不受影響。", "Tea restaurant": "茶餐廳", "e.g. 23+45": "例如 23+45", "Name": "名稱", "Find a friend": "搜尋朋友", "Find a place": "搜尋地點", "Back to top": "返回頂部", "Language": "語言", "% e.g. 100/3": "% 例如 100/3", "e.g. 23,34,45": "例如 23,34,45", "(my share)": "(我的份額)", "(own share)": "(自己的份額)", "+ Tag": "+ 標籤", "+{0} more": "+{0} 更多", "1 match": "1 個結果", "All settled 🎉": "全部結清 🎉", "All unsettled months": "所有未結清月份", "Always first · your name": "固定排第一 · 你的名稱", "Back to how it was": "已還原", "Bill {0} {1}": "帳單 {0} {1}", "Bill {0} {1} + {2}% tip = {3} {1}": "帳單 {0} {1} + {2}% 小費 = {3} {1}", "Copied ✓": "已複製 ✓", "Copy": "複製", "Delete": "刪除", "Delete tag": "刪除標籤", "Delete tag \"{0}\"? It will be removed from everyone.": "刪除標籤「{0}」?會從所有人身上移除。", "Drop your current edit and edit this meal instead?": "放棄目前的編輯,改為編輯這筆用餐?", "Edit": "編輯", "Edit cancelled": "已取消編輯", "Edit undone": "已復原編輯", "Editing": "編輯中", "Enter a valid amount and tap who shared.": "請輸入有效金額,並點選分攤人。", "Everything you typed and picked here will be cleared. Saved meals are not affected.": "你在這裡輸入和選擇的內容都會清除。已儲存的用餐記錄不受影響。", "I owe": "我欠", "Last visit {0}": "最近到訪 {0}", "Lunch balances – {0}": "午餐結餘 – {0}", "Mark all settled": "全部標記為已結清", "Mark {0} as paid for {1}?": "將 {0} 標記為已付清({1})?", "Mark {0} as settled?": "將 {0} 標記為已結清?", "Mark {0} settled": "標記 {0} 已結清", "Me": "我", "Me can't be renamed.": "「我」不能重新命名。", "Meal": "用餐", "Meal added": "已新增用餐", "Meal removed": "已移除用餐", "Meal updated": "已更新用餐", "Move down": "下移", "Move to first": "移到最前", "Move up": "上移", "Name can't be empty.": "名稱不能留空。", "No changes were saved": "沒有儲存任何修改", "No date": "無日期", "No match": "找不到", "No matching places": "找不到相符地點", "No meals yet.": "暫時未有用餐記錄。", "No places yet. They appear after you add meals.": "暫時未有地點。新增用餐後就會出現。", "No tags yet": "暫時未有標籤", "No tags yet. Add your first one above.": "暫時未有標籤。請在上方新增第一個。", "No tags yet. Use Manage tags above.": "暫時未有標籤。請用上方的「管理標籤」。", "Nobody right now": "目前沒有人欠你", "Note:": "備註:", "Nothing outstanding.": "沒有未結清款項。", "One of the split amounts is not a valid calculation.": "其中一個分攤金額不是有效的計算式。", "Paid by: {0} · Split: {1} ({2})": "付款人:{0} · 分攤:{1}({2})", "People owe me": "朋友欠我", "Place name": "地點名稱", "Please avoid quotes and < > & in names.": "名稱請避免使用引號及 < > &。", "Rate:": "匯率:", "Recent": "最近", "Recent places ({0})": "最近地點({0})", "Remove": "移除", "Remove \"{0}\" from your places?": "要將「{0}」從地點清單移除嗎?", "Remove {0} from your list?": "要將 {0} 從名單移除嗎?", "Rename": "重新命名", "Reopen month": "重新開放此月", "Replace what is in the New meal form with this meal?": "要用這筆用餐取代「新增用餐」表單現有的內容嗎?", "Reset the New meal form?": "要重設「新增用餐」表單嗎?", "Save": "儲存", "Settle their balance first: removed people no longer show in Balances. Past meals stay in your history.": "請先結清對方的款項:移除後他們不會再出現在結餘中。過往用餐記錄會保留。", "Settle this month": "結清此月", "Settled": "已結清", "Show all {0}": "顯示全部 {0}", "Show less": "收起", "Show {0} more": "再顯示 {0} 個", "Tag name": "標籤名稱", "Tap to add or remove": "點選以新增或移除", "That name is already used.": "這個名稱已被使用。", "That tag already exists.": "這個標籤已存在。", "This meal is already marked paid. Saving can change what people owe.": "這筆用餐已標記為已付款。儲存修改可能會改變欠款金額。", "Who shared it (preview)": "分攤人(預覽)", "You owe {0} {1} {2}": "你欠{0} {1} {2}", "Your name": "你的名稱", "Your past meals stay as they are.": "你過往的用餐記錄不會改變。", "\"{0}\" already exists. Merge them? Visits will be combined.": "「{0}」已存在。要合併嗎?到訪次數會合計。", "across {0} meals": "共 {0} 餐", "all unsettled": "所有未結清", "all unsettled meals": "所有未結清用餐", "all unsettled months": "所有未結清月份", "avg {0} {1}": "平均 {0} {1}", "from {0}": "來自 {0}", "owes {0}": "欠{0}", "paid by {0}": "{0}付款", "paid the bill": "付了帳單", "you": "你", "you owe {0}": "你欠{0}", "{0} of {1} · Enter for next": "第 {0} / {1} 個 · 按 Enter 看下一個", "{0} owes {1} {2} {3}": "{0}欠{1} {2} {3}", "{0} · {1} meals · total {2} {3} · mine {4}": "{0} · {1} 餐 · 合計 {2} {3} · 我的 {4}", "✅ paid": "✅ 已付", "1 person": "1 人", "{0} people": "{0} 人", "Offline ready": "可離線使用", "Offline · saved on this phone": "離線中 · 資料儲存在這部手機", "Delete this meal?": "要刪除這筆用餐嗎?", "This can't be undone.": "刪除後無法還原。", "Marked as settled": "已標記為已結清", "{0} meals": "{0} 餐", "Settle undone": "已復原結清", "Month settled": "已結清此月", "Month reopened": "已重新開放此月", "{0} marked as paid": "{0} 已標記為已付清", "Prepaid": "預付款", "Add prepaid": "新增預付款", "Friend": "朋友", "e.g. 500": "例如 500", "Received": "已收款", "Refunded": "已退款", "Prepaid left": "預付餘額", "+ Prepaid": "+ 預付款", "Money a friend gives you in advance. It automatically covers their share of your meals, oldest first, and shows what is left. Swipe an entry left to delete it.": "朋友預先給你的款項。系統會自動按日期由舊到新,抵扣他們在你用餐記錄中的份額,並顯示剩餘金額。向左滑動記錄可刪除。", "Prepaid added": "已新增預付款", "Refund recorded": "已記錄退款", "Prepaid updated": "已更新預付款", "Prepaid removed": "已移除預付款", "Prepaid restored": "已還原預付款", "Enter a valid amount and pick a friend.": "請輸入有效金額並選擇朋友。", "Refund is more than the credit left.": "退款金額超過剩餘預付款。", "No prepaid yet. Add one above.": "暫時未有預付款。請在上方新增。", "Prepaid {0} · used {1}": "預付 {0} · 已用 {1}", "{0} left": "剩餘 {0}", "{0} has {1} {2} prepaid left": "{0}還有 {1} {2} 預付款", "✅ paid from prepaid": "✅ 已用預付款支付", "prepaid {0} · still owes {1}": "預付款已扣 {0} · 仍欠 {1}", "{0} still has prepaid credit left.": "{0} 仍有剩餘預付款。", "History": "歷史記錄", "Prepaid ({0})": "預付款({0})", "Mon": "週一", "Tue": "週二", "Wed": "週三", "Thu": "週四", "Fri": "週五", "Sat": "週六", "Sun": "週日"};
 const OPEN=(()=>{try{const o=JSON.parse(localStorage.getItem("llOpen")||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}})();
 const saveOpen=()=>{try{localStorage.setItem("llOpen",JSON.stringify(OPEN))}catch(e){}};
 let LANG=localStorage.getItem("llLang")==="zh"?"zh":"en";
@@ -245,7 +257,8 @@ function settle(i){const v=ev(i.value);if(i.value.trim()&&!isNaN(v))i.value=Math
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S=JSON.parse(localStorage.getItem("lunchLedger")||"null")||{people:[{n:"Me",c:"MOP"}],meals:[],rates:{...DEF_RATES},base:"MOP"};
 S.rates={...DEF_RATES,...(S.rates||{})};
-function fixTags(){S.tags=Array.isArray(S.tags)?S.tags.filter(x=>x&&typeof x.n==="string"):[];let m=0;S.tags.forEach(x=>{if(+x.id>m)m=+x.id});S.tid=Math.max(+S.tid||1,m+1);S.people.forEach(p=>{p.t=Array.isArray(p.t)?p.t.filter(id=>S.tags.some(x=>x.id===id)):[]})}
+function fixTags(){S.tags=Array.isArray(S.tags)?S.tags.filter(x=>x&&typeof x.n==="string"):[];let m=0;S.tags.forEach(x=>{if(+x.id>m)m=+x.id});S.tid=Math.max(+S.tid||1,m+1);S.people.forEach(p=>{p.t=Array.isArray(p.t)?p.t.filter(id=>S.tags.some(x=>x.id===id)):[]});
+ S.pre=Array.isArray(S.pre)?S.pre.filter(d=>d&&typeof d.p==="string"&&isFinite(+d.amt)&&CURS.includes(d.cur)).map(d=>({id:+d.id||Date.now()+Math.random(),date:String(d.date||""),p:d.p,amt:+d.amt,cur:d.cur,note:String(d.note||"")})):[]}
 fixTags();
 const save=()=>localStorage.setItem("lunchLedger",JSON.stringify(S));
 const rt=c=>S.rates[c]||1;
@@ -279,7 +292,25 @@ function renderForm(){
   $("custom").innerHTML=mode==="equal"?"":[...sel].map(n=>`<div class="pp"><span>${esc(dn(n))}</span><input type="text" inputmode="text" autocomplete="off" data-n="${n}" value="${cust[n]||""}" placeholder="${mode==="percent"?t("% e.g. 100/3"):t("e.g. 23,34,45")}"></div>`).join("");
   document.querySelectorAll("#custom input").forEach(i=>{i.oninput=()=>cust[i.dataset.n]=i.value;i.onblur=()=>{cust[i.dataset.n]=settle(i)}});
 }
+let ALLOC={cov:{},dep:{},pool:{},used:{}};
+function alloc(){
+ const dep={},pool={},cov={},used={};
+ S.pre.forEach(d=>{const v=conv(d.amt,d.cur,"MOP");dep[d.p]=(dep[d.p]||0)+v;pool[d.p]=(pool[d.p]||0)+v});
+ const ms=[...S.meals].filter(m=>m.payer==="Me").sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
+ const put=(m,p,c)=>{if(c>1e-9){(cov[m.id]=cov[m.id]||{})[p]=c;const v=conv(c,m.cur,"MOP");pool[p]-=v;used[p]=(used[p]||0)+v}};
+ [true,false].forEach(frozen=>ms.forEach(m=>{
+  const sh=shares(m);
+  for(const p in sh){if(p==="Me")continue;
+   const paid=!!(m.settled||(m.sp&&m.sp[p]));if(paid!==frozen)continue;
+   const avail=Math.max(0,pool[p]||0);
+   if(paid){const want=Math.min((m.pp&&m.pp[p])||0,sh[p]);put(m,p,Math.min(want,conv(avail,"MOP",m.cur)))}
+   else put(m,p,Math.min(sh[p],conv(avail,"MOP",m.cur)))
+  }}));
+ for(const p in pool)if(pool[p]<0)pool[p]=0;
+ return {cov,dep,pool,used}}
+function preBtn(){const n=new Set(S.pre.filter(d=>S.people.some((p,i)=>i>0&&p.n===d.p)).map(d=>d.p)).size;$("preOpen").textContent=n?t("Prepaid ({0})",n):t("Prepaid")}
 function render(){
+  ALLOC=alloc();preBtn();
   opts($("cur"),CURS,$("cur").value||"MOP",cl);opts($("newcur"),CURS,"MOP",cl);opts($("base"),CURS,S.base,cl);
   renderForm();
   renderPlist();renderPlaces();
@@ -306,7 +337,11 @@ function mealInfo(m){
     const rn=!!S.meName;
     if(p==="Me")st=m.payer==="Me"?(rn?t("(own share)"):t("(my share)")):(done?t("✅ paid"):(rn?t("owes {0}",dn(m.payer)):t("you owe {0}",dn(m.payer))));
     else if(p===m.payer)st=t("paid the bill");
-    else if(m.payer==="Me")st=(m.settled||(m.sp&&m.sp[p]))?t("✅ paid"):t("owes {0}",S.meName||t("you"));
+    else if(m.payer==="Me"){const c=((ALLOC.cov[m.id]||{})[p])||0;
+      if(m.settled||(m.sp&&m.sp[p]))st=t("✅ paid");
+      else if(c>=amt-0.005)st=t("✅ paid from prepaid");
+      else if(c>0.005)st=t("prepaid {0} · still owes {1}",f(c),f(amt-c));
+      else st=t("owes {0}",S.meName||t("you"))}
     lines.push(`${dn(p)}  ${f(amt)} ${m.cur}`+(pc!==m.cur?`  ≈ ${f(inP)} ${pc}`:"")+(st?`   ${st}`:""));
   });
   const cs=[...new Set([m.cur,...m.who.map(p=>(S.people.find(x=>x.n===p)||{}).c||m.cur)])].filter(c=>c!=="MOP");
@@ -314,13 +349,15 @@ function mealInfo(m){
   return {head,bill,sub,lines,note:m.note};
 }
 function mealText(m){const i=mealInfo(m);return [i.head,i.bill,i.sub,"",...i.lines].concat(i.note?["",t("Note:")+" "+i.note]:[]).join("\n")}
+function wkd(d){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||"");if(!m)return"";return t(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(+m[1],+m[2]-1,+m[3]).getDay()])}
 function mealRow(m){const i=mealInfo(m),tot=m.amount*(1+m.tip/100);
-  return `<details class="meal"><summary style="cursor:pointer"><b class="m1">${esc(m.place||t("Meal"))} - ${esc(m.date)}</b><span class="m2">${f(tot)} ${m.cur} - ${esc(t("paid by {0}",dn(m.payer)))} ${m.settled?"✅":""}</span></summary><pre>${esc(i.bill)}
+  return `<details class="meal"><summary style="cursor:pointer"><b class="m1">${esc(m.place||t("Meal"))} - ${esc(m.date)} ${esc(wkd(m.date))}</b><span class="m2">${f(tot)} ${m.cur} - ${esc(t("paid by {0}",dn(m.payer)))} ${m.settled?"✅":""}</span></summary><pre>${esc(i.bill)}
 ${esc(i.sub)}
 
 ${esc(i.lines.join("\n"))}${m.note?"\n\n"+esc(t("Note:"))+" "+esc(m.note):""}</pre><div class="row"><button class="sm ghost" data-ed="${m.id}">${t("Edit")}</button><button class="sm ghost" data-cp="${m.id}">${t("Copy")}</button><button class="sm ghost danger" data-x="${m.id}">${t("Delete")}</button></div></details>`}
-function settleSnap(ms){const bk=ms.map(m=>({id:m.id,s:m.settled,sp:m.sp?JSON.parse(JSON.stringify(m.sp)):undefined}));
- return()=>{bk.forEach(b=>{const m=S.meals.find(x=>x.id===b.id);if(m){m.settled=b.s;if(b.sp===undefined)delete m.sp;else m.sp=b.sp}});save();render();toast(t("Settle undone"),t("Back to how it was"))}}
+function freezePP(ms,only){ms.forEach(m=>{const c=ALLOC.cov[m.id];if(!c)return;for(const p in c){if(only&&p!==only)continue;(m.pp=m.pp||{})[p]=c[p]}})}
+function settleSnap(ms){const bk=ms.map(m=>({id:m.id,s:m.settled,sp:m.sp?JSON.parse(JSON.stringify(m.sp)):undefined,pp:m.pp?JSON.parse(JSON.stringify(m.pp)):undefined}));
+ return()=>{bk.forEach(b=>{const m=S.meals.find(x=>x.id===b.id);if(m){m.settled=b.s;if(b.sp===undefined)delete m.sp;else m.sp=b.sp;if(b.pp===undefined)delete m.pp;else m.pp=b.pp}});save();render();toast(t("Settle undone"),t("Back to how it was"))}}
 function renderMeals(){
   $("tabM").style.opacity=mealView==="month"?1:.5;$("tabA").style.opacity=mealView==="all"?1:.5;
   const list=[...S.meals].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
@@ -341,7 +378,7 @@ function renderMeals(){
   }
   $("meals").innerHTML=out;
   document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const m=S.meals.find(x=>x.id==b.dataset.cp);navigator.clipboard.writeText(mealText(m));b.textContent=t("Copied ✓");setTimeout(()=>b.textContent=t("Copy"),1200)});
-  document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{const k=b.dataset.sm,ms=S.meals.filter(m=>m.date.slice(0,7)===k),v=!ms.every(m=>m.settled),undo=settleSnap(ms);ms.forEach(m=>{m.settled=v;if(!v)m.sp={}});save();render();toast(v?t("Month settled"):t("Month reopened"),k+" · "+t("{0} meals",ms.length),undo)});
+  document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{const k=b.dataset.sm,ms=S.meals.filter(m=>m.date.slice(0,7)===k),v=!ms.every(m=>m.settled),undo=settleSnap(ms);if(v)freezePP(ms);ms.forEach(m=>{m.settled=v;if(!v){m.sp={};delete m.pp}});save();render();toast(v?t("Month settled"):t("Month reopened"),k+" · "+t("{0} meals",ms.length),undo)});
   document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>startEdit(+b.dataset.ed));
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const dm=S.meals.find(m=>m.id==b.dataset.x);if(!dm)return;
     if(!confirm(t("Delete this meal?")+"\n\n"+(dm.place||t("Meal"))+" · "+dm.date+" · "+f(dm.amount*(1+dm.tip/100))+" "+dm.cur+"\n\n"+t("This can't be undone.")))return;
@@ -358,13 +395,14 @@ function balances(){
   S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)).forEach(m=>{
     const sh=shares(m);
     const ok=p=>!(m.sp&&m.sp[p]);
-    if(m.payer==="Me"){for(const p in sh)if(p!=="Me"&&ok(p))(pair[p]=pair[p]||{})[m.cur]=((pair[p]||{})[m.cur]||0)+sh[p]}
+    if(m.payer==="Me"){for(const p in sh)if(p!=="Me"&&ok(p)){const c=((ALLOC.cov[m.id]||{})[p])||0;(pair[p]=pair[p]||{})[m.cur]=((pair[p]||{})[m.cur]||0)+sh[p]-c}}
     else if(sh.Me!==undefined&&ok(m.payer)){(pair[m.payer]=pair[m.payer]||{})[m.cur]=((pair[m.payer]||{})[m.cur]||0)-sh.Me}
   });
   const owe=[],iow=[],msg=[t("Lunch balances – {0}",balMonth==="all"?t("all unsettled"):balMonth)];
   S.people.filter(p=>p.n!=="Me").forEach(p=>{
     const d=pair[p.n];if(!d)return;
     let net=0;for(const c in d)net+=conv(d[c],c,"MOP");
+    if(Math.abs(net)<0.005)return;
     const inP=conv(net,"MOP",p.c),inB=conv(net,"MOP",S.base);
     const txt=net>=0?t("{0} owes {1} {2} {3}",p.n,S.meName||t("you"),f(inP),p.c):(S.meName?t("{0} owes {1} {2} {3}",S.meName,p.n,f(-inP),p.c):t("You owe {0} {1} {2}",p.n,f(-inP),p.c));
     (net>=0?owe:iow).push({n:p.n,c:p.c,v:Math.abs(inP),b:Math.abs(inB)});
@@ -372,13 +410,17 @@ function balances(){
   });
   owe.sort((x,y)=>y.b-x.b);iow.sort((x,y)=>y.b-x.b);
   const row=(x,neg)=>`<div class="bo-row"><div class="bo-nm">${esc(x.n)}</div><div class="bo-a"><div${neg?' class="bo-red"':""}>${f(x.v)} ${x.c}</div>${x.c!==S.base?`<div class="mute">${f(x.b)} ${S.base}</div>`:""}</div><button class="sm ghost" data-sp="${esc(x.n)}">${t("Settled")}</button></div>`;
+  const cr=S.people.filter(p=>p.n!=="Me"&&(ALLOC.pool[p.n]||0)>0.005).map(p=>({n:p.n,c:p.c,v:conv(ALLOC.pool[p.n],"MOP",p.c),b:conv(ALLOC.pool[p.n],"MOP",S.base)}));
+  cr.forEach(x=>msg.push(t("{0} has {1} {2} prepaid left",x.n,f(x.v),x.c)));
   const tot=owe.reduce((a,x)=>a+x.b,0),io=iow.reduce((a,x)=>a+x.b,0),any=owe.length||iow.length;
-  $("bal").innerHTML=!any?`<div class="bo-lbl mute">${t("People owe me")}</div><div class="bo-big ok">${t("All settled 🎉")}</div>`
+  $("bal").innerHTML=(!any?`<div class="bo-lbl mute">${t("People owe me")}</div><div class="bo-big ok">${t("All settled 🎉")}</div>`
    :(owe.length?`<div class="bo-lbl mute">${t("People owe me")}</div><div class="bo-big"><span>${f(tot)} ${S.base}</span></div><div class="bo-sub mute">${t("from {0}",pp(owe.length))}</div><div class="bo-list">${owe.map(x=>row(x,false)).join("")}</div>`
     :`<div class="bo-lbl mute">${t("People owe me")}</div><div class="bo-big ok">${t("Nobody right now")}</div>`)
-   +(iow.length?`<div class="bo-grp">${t("I owe")} · <span class="bo-red">${f(io)} ${S.base}</span></div>${iow.map(x=>row(x,true)).join("")}`:"");
-  $("msg").textContent=any?msg.join("\n"):t("Nothing outstanding.");
-  document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{const n=b.dataset.sp,lab=balMonth==="all"?t("all unsettled months"):balMonth;if(!confirm(t("Mark {0} as paid for {1}?",n,lab)))return;const ms=S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)&&(m.payer===n||m.who.includes(n))),undo=settleSnap(ms);ms.forEach(m=>{(m.sp=m.sp||{})[n]=true});save();render();if(ms.length)toast(t("{0} marked as paid",n),(balMonth==="all"?t("All unsettled months"):balMonth)+" · "+t("{0} meals",ms.length),undo)});
+   +(iow.length?`<div class="bo-grp sec">${t("I owe")} · <span class="bo-red">${f(io)} ${S.base}</span></div>${iow.map(x=>row(x,true)).join("")}`:""))
+   +(cr.length?`<div class="bo-grp sec">${t("Prepaid left")} · <span class="bo-ok">${f(cr.reduce((a,x)=>a+x.b,0))} ${S.base}</span></div>${cr.map(x=>`<div class="bo-row"><div class="bo-nm">${esc(x.n)}</div><div class="bo-a"><div>${t("{0} left",f(x.v)+" "+x.c)}</div>${x.c!==S.base?`<div class="mute">${f(x.b)} ${S.base}</div>`:""}</div><button class="sm ghost" data-pre="${esc(x.n)}">${t("+ Prepaid")}</button></div>`).join("")}`:"");
+  $("msg").textContent=(any||cr.length)?msg.join("\n"):t("Nothing outstanding.");
+  document.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>openPrepaid(b.dataset.pre));
+  document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{const n=b.dataset.sp,lab=balMonth==="all"?t("all unsettled months"):balMonth;if(!confirm(t("Mark {0} as paid for {1}?",n,lab)))return;const ms=S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)&&(m.payer===n||m.who.includes(n))),undo=settleSnap(ms);freezePP(ms,n);ms.forEach(m=>{(m.sp=m.sp||{})[n]=true});save();render();if(ms.length)toast(t("{0} marked as paid",n),(balMonth==="all"?t("All unsettled months"):balMonth)+" · "+t("{0} meals",ms.length),undo)});
 }
 function mine(){
   const mo=$("month").value;let tot=0,n=0,by={};
@@ -489,7 +531,7 @@ $("reset").onclick=()=>{if(editId){exitEdit();toast(t("Edit cancelled"),t("No ch
   $("date").value=today();$("place").value="";$("amount").value="";$("cur").value="MOP";$("tip").value="0";$("payer").value="Me";$("mode").value="equal";$("note").value="";
   sel=new Set(["Me"]);cust={};renderForm();renderPlaces()};
 $("copy").onclick=()=>{navigator.clipboard.writeText($("msg").textContent);$("copy").textContent=t("Copied ✓");setTimeout(()=>$("copy").textContent=t("Copy text"),1200)};
-$("settle").onclick=()=>{const lab=balMonth==="all"?t("all unsettled meals"):balMonth;if(confirm(t("Mark {0} as settled?",lab))){const ms=S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)),undo=settleSnap(ms);ms.forEach(m=>m.settled=true);save();render();if(ms.length)toast(t("Marked as settled"),(balMonth==="all"?t("All unsettled months"):balMonth)+" · "+t("{0} meals",ms.length),undo)}};
+$("settle").onclick=()=>{const lab=balMonth==="all"?t("all unsettled meals"):balMonth;if(confirm(t("Mark {0} as settled?",lab))){const ms=S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)),undo=settleSnap(ms);freezePP(ms);ms.forEach(m=>m.settled=true);save();render();if(ms.length)toast(t("Marked as settled"),(balMonth==="all"?t("All unsettled months"):balMonth)+" · "+t("{0} meals",ms.length),undo)}};
 $("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="lunch-ledger-backup.json";a.click()};
 $("import").onclick=()=>{const i=document.createElement("input");i.type="file";i.onchange=()=>i.files[0].text().then(t=>{S=JSON.parse(t);S.rates={...DEF_RATES,...(S.rates||{})};fixTags();save();render()});i.click()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("amount").value&&!$("place").value)$("date").value=today()});
@@ -505,7 +547,8 @@ function renameData(i,nn){
   if(meTaken(nn)||S.people.some((p,j)=>j!==i&&p.n.toLowerCase()===nn.toLowerCase()))return t("That name is already used.");
   S.people[i].n=nn;
   const rk=o=>{if(o&&Object.prototype.hasOwnProperty.call(o,old)){o[nn]=o[old];delete o[old]}};
-  S.meals.forEach(m=>{if(m.payer===old)m.payer=nn;m.who=m.who.map(x=>x===old?nn:x);rk(m.cust);rk(m.sp)});
+  S.meals.forEach(m=>{if(m.payer===old)m.payer=nn;m.who=m.who.map(x=>x===old?nn:x);rk(m.cust);rk(m.sp);rk(m.pp)});
+  S.pre.forEach(d=>{if(d.p===old)d.p=nn});
   return "ok";
 }
 function renamePerson(i,nn){
@@ -560,7 +603,7 @@ function renderSheet(quiet){
   document.querySelectorAll("#slist [data-up]").forEach(b=>b.onclick=()=>mv(+b.dataset.up,+b.dataset.up-1));
   document.querySelectorAll("#slist [data-dn]").forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
   document.querySelectorAll("#slist [data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del,nm=S.people[i].n;
-    if(!confirm(t("Remove {0} from your list?",nm)+"\n\n"+t("Settle their balance first: removed people no longer show in Balances. Past meals stay in your history.")))return;
+    if(!confirm(t("Remove {0} from your list?",nm)+"\n\n"+t("Settle their balance first: removed people no longer show in Balances. Past meals stay in your history.")+((ALLOC.pool[nm]||0)>0.005?"\n\n"+t("{0} still has prepaid credit left.",nm):"")))return;
     S.people.splice(i,1);sel.delete(nm);save();render();renderSheet()});
 }
 function renderTagSheet(){
@@ -611,12 +654,12 @@ $("addp").onclick=()=>{const n=$("newname").value.trim();
  document.querySelectorAll(".card").forEach((c,i)=>{c.classList.add("reveal");c.style.transitionDelay=Math.min(i,3)*70+"ms";io.observe(c)});
 })();
 (function(){
- const tt=$("totop"),shs=[$("sheet"),$("tagsheet"),$("placesheet")];
+ const tt=$("totop"),shs=[$("sheet"),$("tagsheet"),$("placesheet"),$("presheet")];
  const act=()=>shs.slice().reverse().find(x=>x.classList.contains("open"))||null;
  const upd=()=>{const a=act();tt.classList.toggle("show",(a?a.scrollTop:window.scrollY)>300)};
  addEventListener("scroll",upd,{passive:true});shs.forEach(x=>x.addEventListener("scroll",upd,{passive:true}));
  tt.onclick=()=>{(act()||window).scrollTo({top:0,behavior:"smooth"})};
- ["peopleEdit","sheetDone","tagsOpen","tagDone","placeDone"].forEach(id=>$(id).addEventListener("click",()=>setTimeout(upd,60)));
+ ["peopleEdit","sheetDone","tagsOpen","tagDone","placeDone","preOpen","preDone"].forEach(id=>$(id).addEventListener("click",()=>setTimeout(upd,60)));
  document.addEventListener("click",e=>{if(e.target.closest("#placeOpen,.pcard"))setTimeout(upd,60)});
 })();
 (function(){
@@ -659,7 +702,51 @@ addEventListener("online",offState);addEventListener("offline",offState);
 if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)){
  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready)
   .then(()=>caches.match(new URL("index.html",document.baseURI).href)).then(h=>{OFFREADY=!!h;offState()}).catch(()=>{})}
-const TSKIP="#chips,#custom,#plist,#bal,#msg,#mine,#rates,#meals,#slist,#tlist,#plist2,#placeRC,#placeDD,#stagchips,#spre,#editBar,#formT,#add,#reset,#settle,#peopleEdit,#tagsOpen";
+
+let preEdit=null,preKind="in";
+const curOfPerson=n=>(S.people.find(p=>p.n===n)||{}).c||"MOP";
+const preMo=d=>conv(d.amt,d.cur,"MOP");
+function preFill(){const s=$("prePerson"),cur=s.value,ppl=S.people.slice(1).map(p=>p.n);
+ opts(s,ppl,ppl.includes(cur)?cur:ppl[0],dn);if(!$("preCur").innerHTML)opts($("preCur"),CURS,"MOP",cl)}
+function preReset(){preEdit=null;preKind="in";$("preAmt").value="";$("preNote").value="";$("preDate").value=today();$("preCur").value=curOfPerson($("prePerson").value)}
+function renderPrepaid(){
+ preFill();
+ $("preAdd").textContent=preEdit?t("Save changes"):t("Add prepaid");$("preCancel").hidden=!preEdit;
+ document.querySelectorAll("#presheet [data-pk]").forEach(c=>c.classList.toggle("on",c.dataset.pk===preKind));
+ const names=S.people.slice(1).map(p=>p.n);
+ const sums=names.filter(n=>S.pre.some(d=>d.p===n)).map(n=>{const c=curOfPerson(n);return {n,c,dep:conv(ALLOC.dep[n]||0,"MOP",c),used:conv(ALLOC.used[n]||0,"MOP",c),left:conv(ALLOC.pool[n]||0,"MOP",c)}});
+ $("preSum").innerHTML=sums.map(x=>`<div class="srow psum"><div class="pl"><div class="pnm">${esc(dn(x.n))}</div><div class="mute">${esc(t("Prepaid {0} · used {1}",f(x.dep)+" "+x.c,f(x.used)+" "+x.c))}</div></div><div class="big${x.left<0.005?" z":""}">${esc(t("{0} left",f(x.left)+" "+x.c))}</div></div>`).join("");
+ const list=S.pre.filter(d=>names.includes(d.p)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id);
+ $("preList").innerHTML=(list.length?`<div class="bo-sep"></div><div class="bo-grp">${t("History")}</div>`:"")+list.map(d=>`<div class="sw" data-w="176"><div class="acts"><button class="rn" data-pred="${d.id}">${RENI}${t("Edit")}</button><button class="dl" data-prdel="${d.id}">${XI}${t("Delete")}</button></div><div class="srow pcard" data-pe="${d.id}"><div class="pl"><div class="pnm">${esc(dn(d.p))}</div><div class="mute">${t(d.amt<0?"Refunded":"Received")} · ${esc(d.date||"–")}${d.note?" · "+esc(d.note):""}</div></div><div class="pcn${d.amt<0?" bo-red":""}">${d.amt<0?"−":"+"}${f(Math.abs(d.amt))} ${d.cur}</div></div></div>`).join("")||`<div class="mute" style="margin:14px 4px">${t("No prepaid yet. Add one above.")}</div>`}
+function openPrepaid(name){preFill();if(name&&[...$("prePerson").options].some(o=>o.value===name))$("prePerson").value=name;preReset();renderPrepaid();$("presheet").classList.add("open");$("presheet").scrollTop=0;document.body.classList.add("lock")}
+function closePrepaid(){$("presheet").classList.remove("open");document.body.classList.remove("lock");preEdit=null;render()}
+$("preOpen").onclick=()=>openPrepaid();$("preDone").onclick=closePrepaid;
+$("prePerson").onchange=()=>{if(!preEdit)$("preCur").value=curOfPerson($("prePerson").value)};
+$("preCancel").onclick=()=>{preReset();renderPrepaid()};
+$("preAmt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("preAdd").click()}});
+$("preAdd").onclick=()=>{
+ const p=$("prePerson").value;settle($("preAmt"));const amt=ev($("preAmt").value);
+ if(!p||!amt||isNaN(amt)||amt<=0)return alert(t("Enter a valid amount and pick a friend."));
+ const out=preKind==="out",cur=$("preCur").value,old=preEdit?S.pre.find(x=>x.id===preEdit):null;
+ if(out){const avail=(ALLOC.pool[p]||0)+(old&&old.p===p?preMo(old):0);if(conv(amt,cur,"MOP")>avail+0.005)return alert(t("Refund is more than the credit left."))}
+ const e={id:old?old.id:Date.now(),date:$("preDate").value||today(),p,amt:out?-amt:amt,cur,note:$("preNote").value.trim()},sub=dn(p)+" · "+(out?"−":"+")+f(amt)+" "+cur;
+ if(old){const snap={...old};Object.assign(old,e);preReset();save();render();renderPrepaid();
+  toast(t("Prepaid updated"),sub,()=>{const o=S.pre.find(x=>x.id===snap.id);if(o)Object.assign(o,snap);save();render();renderPrepaid();toast(t("Edit undone"),t("Back to how it was"))})}
+ else{S.pre.push(e);preReset();save();render();renderPrepaid();
+  toast(out?t("Refund recorded"):t("Prepaid added"),sub,()=>{S.pre=S.pre.filter(x=>x.id!==e.id);save();render();renderPrepaid();toast(t("Prepaid removed"),t("Back to how it was"))})}};
+$("presheet").addEventListener("click",e=>{
+ const k=e.target.closest("[data-pk]");if(k){preKind=k.dataset.pk;renderPrepaid();return}
+ if(e.target.closest("#preForm"))return;
+ if(window.swGuard&&window.swGuard())return;
+ const d=e.target.closest("[data-prdel]");
+ if(d){const id=+d.dataset.prdel,old=S.pre.find(x=>x.id===id);if(!old)return;S.pre=S.pre.filter(x=>x.id!==id);if(preEdit===id)preReset();save();render();renderPrepaid();
+  toast(t("Prepaid removed"),dn(old.p)+" · "+f(Math.abs(old.amt))+" "+old.cur,()=>{S.pre.push(old);save();render();renderPrepaid();toast(t("Prepaid restored"),t("Back to how it was"))});return}
+ const ed=e.target.closest("[data-pred]");if(ed){startPreEdit(+ed.dataset.pred);return}
+ const c=e.target.closest("[data-pe]");
+ if(c&&!c.closest(".sw.rv"))startPreEdit(+c.dataset.pe)});
+function startPreEdit(id){const x=S.pre.find(y=>y.id===id);if(!x)return;preEdit=x.id;preKind=x.amt<0?"out":"in";
+ $("prePerson").value=x.p;$("preAmt").value=String(Math.abs(x.amt));$("preCur").value=x.cur;$("preDate").value=x.date||today();$("preNote").value=x.note;renderPrepaid();$("presheet").scrollTo({top:0,behavior:"smooth"})}
+const TSKIP="#chips,#custom,#plist,#bal,#msg,#mine,#rates,#meals,#slist,#tlist,#plist2,#placeRC,#placeDD,#stagchips,#spre,#editBar,#formT,#add,#reset,#settle,#peopleEdit,#tagsOpen,#preOpen,#preSum,#preList,#preAdd,#prePerson,#preCur";
 function trStatic(){
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),arr=[];let n;while(n=w.nextNode())arr.push(n);
  arr.forEach(n=>{const p=n.parentElement;if(!p||p.closest(TSKIP)||p.closest("script"))return;
@@ -671,7 +758,7 @@ function trStatic(){
  document.title=t("Lunch Ledger")}
 function applyLang(){document.documentElement.lang=LANG==="zh"?"zh-Hant":"en";
  document.querySelectorAll("#lg .lgb").forEach(b=>{const on=b.dataset.l===LANG;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
- trStatic();render();renderSheet(true);renderTagSheet();renderPlaceSheet();updEditUI();offState()}
+ trStatic();render();renderSheet(true);renderTagSheet();renderPlaceSheet();renderPrepaid();updEditUI();offState()}
 $("lg").addEventListener("click",e=>{const b=e.target.closest(".lgb");if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;localStorage.setItem("llLang",LANG);applyLang()});
 sel.add("Me");render();applyLang();
 </script></body></html>
