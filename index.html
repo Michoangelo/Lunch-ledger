@@ -123,7 +123,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 #psbox{margin-top:4px}
 .bo-ok{background:var(--acc);color:#111;border-radius:99px;padding:3px 12px;margin-left:4px;display:inline-block;font-size:14px;font-weight:800;letter-spacing:.01em;text-transform:none;line-height:1.2;vertical-align:middle}
 .bo-grp{margin-bottom:6px}.bo-grp.sec{margin:30px 0 0;padding:20px 2px 0;border-top:1px solid var(--line)}.bo-grp.sec .bo-ok,.bo-grp.sec .bo-red{margin-left:6px}.bo-grp+.bo-row{border-top:0}.ghost[hidden]{display:none}
-#preForm{margin:16px 0 6px}#preForm input,#preForm select{margin-top:0}.psum{display:flex;align-items:center;gap:12px}.psum .pl{flex:1;min-width:0}.psum .pnm{font-weight:700;font-size:16px;overflow-wrap:anywhere}.psum .big{font-weight:800;font-size:20px;background:var(--acc);color:#111;border-radius:10px;padding:2px 10px;white-space:nowrap}.psum .big.z{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+#preForm{margin:16px 0 6px}#preForm.editing{box-shadow:0 0 0 2px var(--acc)}#preForm input,#preForm select{margin-top:0}.psum{display:flex;align-items:center;gap:12px}.psum .pl{flex:1;min-width:0}.psum .pnm{font-weight:700;font-size:16px;overflow-wrap:anywhere}.psum .big{font-weight:800;font-size:20px;background:var(--acc);color:#111;border-radius:10px;padding:2px 10px;white-space:nowrap}.psum .big.z{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
 .editbar{margin:10px 0 2px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--ob);background:var(--card2);font-size:14px}.editbar[hidden]{display:none}.editbar .warn{color:var(--red);font-size:13px;margin-top:4px}
 #formCard.editing{box-shadow:0 0 0 2px var(--acc)}
 .card>h2{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:0 0 6px;line-height:1.2}
@@ -220,9 +220,9 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <div class="row"><div><label>Amount</label><input id="preAmt" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 500"></div><div class="fix"><label>Currency</label><select id="preCur"></select></div></div>
 <div class="chips" style="margin-top:12px"><div class="chip on" data-pk="in">Received</div><div class="chip" data-pk="out">Refunded</div></div>
 <div class="row"><div class="fix2"><label>Date</label><input type="date" id="preDate"></div><div><label>Note (optional)</label><input id="preNote" autocomplete="off"></div></div>
-<div class="row" style="margin-top:14px;align-items:stretch"><button class="ghost" id="preCancel" hidden style="flex:0 0 30%">Cancel</button><button id="preAdd">Add prepaid</button></div></div>
+<div class="row" style="margin-top:14px;align-items:stretch"><button class="ghost danger" id="preCancel" hidden style="flex:0 0 30%">Cancel</button><button id="preAdd">Add prepaid</button></div></div>
 <div id="preSum"></div><div id="preList"></div></div></div>
-<footer class="ver"><span class="pill">v2.14 · <span>Local only</span></span><span class="pill" id="offs" hidden></span></footer>
+<footer class="ver"><span class="pill">v2.15 · <span>Local only</span></span><span class="pill" id="offs" hidden></span></footer>
 
 <div class="sheet" id="sheet"><div class="sheet-in"><div class="sheet-hd"><h1>People</h1><button id="sheetDone">Done</button></div>
 <div class="mute">Rename, reorder, or change currency. This order is also used in "Who shared it". Renaming updates your past meals too. Swipe a person left to delete.</div>
@@ -712,7 +712,7 @@ function preFill(){const s=$("prePerson"),cur=s.value,ppl=S.people.slice(1).map(
 function preReset(){preEdit=null;preKind="in";$("preAmt").value="";$("preNote").value="";$("preDate").value=today();$("preCur").value=curOfPerson($("prePerson").value)}
 function renderPrepaid(){
  preFill();
- $("preAdd").textContent=preEdit?t("Save changes"):t("Add prepaid");$("preCancel").hidden=!preEdit;
+ $("preAdd").textContent=preEdit?t("Save changes"):t("Add prepaid");$("preCancel").hidden=!preEdit;$("preForm").classList.toggle("editing",!!preEdit);
  document.querySelectorAll("#presheet [data-pk]").forEach(c=>c.classList.toggle("on",c.dataset.pk===preKind));
  const names=S.people.slice(1).map(p=>p.n);
  const sums=names.filter(n=>S.pre.some(d=>d.p===n)).map(n=>{const c=curOfPerson(n);return {n,c,dep:conv(ALLOC.dep[n]||0,"MOP",c),used:conv(ALLOC.used[n]||0,"MOP",c),left:conv(ALLOC.pool[n]||0,"MOP",c)}});
