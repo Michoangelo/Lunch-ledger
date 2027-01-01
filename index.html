@@ -11,7 +11,9 @@
 :root{--nav-b:max(2px,calc(env(safe-area-inset-bottom) - 14px));color-scheme:light dark;--red:#d92121;--redbg:#d9212114;--bg:#f4f3ee;--card:#fff;--card2:#f4f3ee;--ob:#1d1d1f;--ink:#111;--mute:#6b6b72;--acc:#deff0a;--line:#dedbd2;--blob:.28;--shadow:0 10px 30px #0000000f}
 @media(prefers-color-scheme:dark){:root{--red:#ff5a5a;--redbg:#ff5a5a1f;--bg:#0b0b0d;--card:#16161a;--card2:#1e1e24;--ob:#4a4a55;--ink:#f4f4f5;--mute:#9a9aa5;--line:#2a2a31;--blob:.32;--shadow:0 20px 50px #0008}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg);touch-action:manipulation}
+body,button,a,input,select,textarea,label,summary,.tabbtn,.chip{touch-action:manipulation}
+*,*::before,*::after{touch-action:manipulation}
 body{margin:0 auto;color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"PingFang HK","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding:max(10px,env(safe-area-inset-top)) 14px calc(170px + env(safe-area-inset-bottom));max-width:560px;overflow-x:hidden;position:relative}
 body.lock{overflow:hidden}
 .blob{position:fixed;width:360px;height:360px;border-radius:50%;filter:blur(90px);opacity:var(--blob);z-index:-1;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
@@ -128,8 +130,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .gn-note{margin:16px 2px 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .gn-more{display:block;width:auto;height:auto;margin:12px 0 0;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:14px;font-weight:700;box-shadow:none}
 .gn-hid{display:none}
+#actCard .row+.row{margin-top:10px}
 .gn-prow[aria-expanded=true] .gn-chev,.gn-exp[aria-expanded=true] .gn-chev{transform:rotate(90deg)}
-.gn-det{display:none;padding:2px 0 12px 46px}
+.gn-det{display:none;padding:2px 0 12px 2px}
 .gn-det.on{display:block}
 .gn-row2{display:flex;align-items:center;gap:10px;width:100%;border-top:1px dashed var(--line);padding:0}
 .gn-row2:first-child{border-top:0}
@@ -147,6 +150,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .gn-mrow b{flex:0 0 auto;font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gn-mrow.done b{color:var(--mute);font-weight:700}
 .gn-go{flex:0 0 auto;color:var(--mute);font-size:13px}
+.ms-meta{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font-size:14px;color:var(--mute)}
+.ms-ok{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:color-mix(in srgb,var(--acc) 70%,var(--ink));border:1px solid color-mix(in srgb,var(--acc) 34%,transparent)}
+#mealSheet pre{padding:14px}
+.ms-acts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.ms-acts button{width:100%;height:48px}
 .gn-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--mute);padding:10px 0 4px}
 .gn-foot .sm{flex:0 0 auto}
 .gn-hd{margin:26px 2px 2px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -338,6 +346,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <div class="mute">Add, rename, reorder or delete tags. This order is used everywhere. Swipe a tag left to delete it; deleting removes it from everyone.</div>
 <div class="srow" id="tadd"><label>Add a tag</label><div class="sctl"><input id="tnew" placeholder="Name" maxlength="16" autocomplete="off"><button class="addb" id="taddb">Add</button></div></div>
 <div id="tlist"></div></div></div>
+<div class="sheet" id="mealSheet"><div class="sheet-in"><div class="sheet-hd"><h1 id="mealSheetT">Meal</h1><button id="mealDone" type="button">Done</button></div><div id="mealSheetBody"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="tx"><b id="toastT"></b><span id="toastS"></span></div><button class="un" id="toastU">Undo</button><div class="bar"></div></div>
 <div class="sheet" id="placesheet"><div class="sheet-in"><div class="sheet-hd"><h1>Places</h1><button id="placeDone">Done</button></div>
 <div class="mute">Built from your saved meals, last visit on top. Tap a place to use it. Swipe a card left to rename it or remove it. Removing only hides it here; your meals stay as they are.</div>
@@ -571,7 +580,7 @@ Object.assign(Z,{"Balances (unsettled)":"結餘（未結清）","Balances vs me 
  "Summary text":"結餘摘要","Currency & rates":"貨幣與匯率","Amounts shown in":"金額顯示貨幣","Base currency for rates":"金額顯示貨幣",
  "Month":"月份","Balanced":"結餘平衡","{0} unsettled meal":"{0} 餐未結清","{0} unsettled meals":"{0} 餐未結清",
  "Owed {0}":"應收 {0}","You owe {0}":"你欠 {0}","Owed by {0}":"應收自 {0}","Owes {0}":"欠款給 {0}","+{0} more":"+{0} 位",
- "bill {0}":"帳單 {0}","All open months":"全部未結清","Mark settled":"標記結清","Show all {0} moves":"顯示全部 {0} 步","Nothing unsettled here.":"這裡沒有未結清的款項。",
+ "bill {0}":"帳單 {0}","All open months":"全部未結清","Mark settled":"標記結清","Open in Meals":"在用餐記錄中開啟","Show all {0} moves":"顯示全部 {0} 步","Nothing unsettled here.":"這裡沒有未結清的款項。",
  "Nothing unsettled. Your ledger is clean.":"目前沒有未結清的款項。","No meals yet. Tap + to add your first lunch.":"還沒有用餐記錄。點右下角的 + 加第一餐。",
  "Clear form":"清空表單","Reset":"清空表單","Add a person":"新增朋友","Who shared it (tap)":"分攤人（點選）","Me (my view)":"我",
  "Balances for {0} (unsettled)":"{0} 的結餘（未結清）","Manage tags ({0})":"管理標籤（{0}）","Prepaid ({0})":"預付款（{0}）",
@@ -586,6 +595,19 @@ function jumpMeal(id){
   requestAnimationFrame(()=>{
     if(!find()&&mealView==="month"){mealView="all";localStorage.setItem("llView",mealView);renderMeals()}
     requestAnimationFrame(hit)})}
+let MSID=null;
+function mealSheet(id){
+  const m=S.meals.find(x=>x.id==id);if(!m){toast(t("Meal not found"),"");return}
+  MSID=m.id;const i=mealInfo(m);
+  $("mealSheetT").textContent=m.place||t("Meal");
+  $("mealSheetBody").innerHTML=`<div class="ms-meta"><span>${esc(m.date)} ${esc(wkd(m.date))}</span>${m.settled?`<span class="ms-ok">${t("Settled")}</span>`:""}</div>`
+   +`<pre>${esc(i.bill)}\n\n${esc(i.sub)}\n\n${esc(i.lines.join("\n"))}${m.note?"\n\n"+esc(t("Note:"))+" "+esc(m.note):""}</pre>`
+   +`<div class="ms-acts"><button class="ghost" id="msEdit">${t("Edit")}</button><button class="ghost" id="msCopy">${t("Copy")}</button><button class="ghost" id="msOpen">${t("Open in Meals")}</button></div>`;
+  $("msEdit").onclick=()=>{closeMealSheet();startEdit(m.id)};
+  $("msCopy").onclick=()=>{navigator.clipboard.writeText(mealText(m));$("msCopy").textContent=t("Copied ✓");setTimeout(()=>$("msCopy").textContent=t("Copy"),1200)};
+  $("msOpen").onclick=()=>{closeMealSheet();jumpMeal(m.id)};
+  $("mealSheet").classList.add("open");$("mealSheet").scrollTop=0;document.body.classList.add("lock")}
+function closeMealSheet(){MSID=null;$("mealSheet").classList.remove("open");if(!document.querySelector(".sheet.open"))document.body.classList.remove("lock")}
 function renderGroup(){
   const g=groupData(),plan=settlePlan(g.net,g.who),me="Me";
   const shown=g.who.filter(n=>Math.abs(g.net[n])>0.005);
@@ -594,12 +616,7 @@ function renderGroup(){
     return {owe:Math.round(r.owe.reduce((a,x)=>a+x.b,0)*100)/100,iow:Math.round(r.iow.reduce((a,x)=>a+x.b,0)*100)/100}})();
   const nMeal=S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)).length;
   const nm=v=>{const l=v.map(gname);return l.slice(0,2).join(", ")+(l.length>2?" "+t("+{0} more",l.length-2):"")};
-  const ini={};{const cnt={},tk=new Set();
-    rows.forEach(p=>{const a=(gname(p).trim()||"?").slice(0,1).toUpperCase();cnt[a]=(cnt[a]||0)+1});
-    rows.forEach(p=>{const u=(gname(p).trim()||"?").toUpperCase();let a=u.slice(0,1);
-      if(cnt[a]>1&&u.length>1)a=u.slice(0,2);
-      if(tk.has(a)&&u.length>2)a=u.slice(0,1)+u.slice(-1);
-      tk.add(a);ini[p]=a})}
+
   const anyUn=S.meals.some(m=>!m.settled);
   let h=`<div class="gn-strip">`+(nMeal?`<span class="gn-badge${Math.abs(g.sum)<0.02?"":" bad"}">${Math.abs(g.sum)<0.02?t("Balanced"):t("Check the rates")}</span><span class="mute">${t("{0} with open balances",shown.length)} · ${nMeal===1?t("{0} unsettled meal",1):t("{0} unsettled meals",nMeal)}</span>`:`<span class="mute">${t("Nothing unsettled here.")}</span>`)+`</div>`;
   if(!rows.length)h+=`<div class="gn-empty">${anyUn?t("All settled 🎉"):S.meals.length?t("Nothing unsettled. Your ledger is clean."):t("No meals yet. Tap + to add your first lunch.")}</div>`;
@@ -611,7 +628,7 @@ function renderGroup(){
           sub=p===me?((meParts.join(" · ")||t("All settled"))+(meParts.length?" "+S.base:""))
             :(pos?t("Owed by {0}",nm(owed)):neg?t("Owes {0}",nm(owes)):t("All settled")),
           mineP=g.pairs.filter(e=>e.a===p||e.b===p).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v));
-    h+=`<button class="gn-prow" data-gp="${esc(p)}" aria-expanded="false"><span class="gn-ini">${esc(ini[p])}</span><span style="flex:1;min-width:0"><span class="gn-nm">${esc(gname(p))}</span><span class="gn-sub">${sub}</span></span><span class="gn-chip ${pos?"up":neg?"dn":"z"}">${f(v)} ${pc}</span><span class="gn-chev">›</span></button>`;
+    h+=`<button class="gn-prow" data-gp="${esc(p)}" aria-expanded="false"><span style="flex:1;min-width:0"><span class="gn-nm">${esc(gname(p))}</span><span class="gn-sub">${sub}</span></span><span class="gn-chip ${pos?"up":neg?"dn":"z"}">${f(v)} ${pc}</span><span class="gn-chev">›</span></button>`;
     h+=`<div class="gn-det" data-gd="${esc(p)}">`+(mineP.length?mineP.map(e=>{
         const cc=curOfPerson(e.b),vv=conv(e.v,"MOP",cc),curs=[...new Set(e.ms.map(x=>x.cur))],
               sumSame=Math.round(e.ms.reduce((a,x)=>a+x.rem,0)*100)/100,
@@ -620,7 +637,7 @@ function renderGroup(){
               key=esc(e.a)+"|~|"+esc(e.b),other=(e.a===me||e.b===me)?(e.a===me?e.b:e.a):"";
         return `<div class="gn-row2"><button class="gn-exp" data-gp2="${key}" aria-expanded="false"><span class="gn-t2">${esc(gname(e.a))} → ${esc(gname(e.b))}</span>${e.ms.length>1?`<span class="gn-n2">${t("{0} meals",e.ms.length)}</span>`:""}<span class="gn-v2">${f(vv)} ${cc}</span><span class="gn-chev">›</span></button></div>`
           +`<div class="gn-mlist" data-gm="${key}">`
-          +e.ms.map(m=>`<button class="gn-mrow${Math.abs(m.rem)<0.005?" done":""}" data-goto="${m.id}"><span class="gn-ml"><span class="gn-mpl">${esc(m.place)}</span><span class="gn-mdate">${esc(m.date)} ${esc(wkd(m.date))}${m.tot>0.005?` · ${t("bill {0}",f(m.tot)+" "+m.cur)}`:""}${m.paid>0.005?` · <span class="gn-tag">${t("paid {0}",f(m.paid)+" "+cl(m.cur))}</span>`:""}</span></span><b>${f(Math.abs(m.rem))} ${m.cur}</b><span class="gn-go">↗</span></button>`).join("")
+          +e.ms.map(m=>`<button class="gn-mrow${Math.abs(m.rem)<0.005?" done":""}" data-goto="${m.id}"><span class="gn-ml"><span class="gn-mpl">${esc(m.place)}</span><span class="gn-mdate">${esc(m.date)} ${esc(wkd(m.date))}${m.tot>0.005?` · ${t("bill {0}",f(m.tot)+" "+m.cur)}`:""}${m.paid>0.005?` · <span class="gn-tag">${t("paid {0}",f(m.paid)+" "+cl(m.cur))}</span>`:""}</span></span><b>${f(Math.abs(m.rem))} ${m.cur}</b><span class="gn-go">›</span></button>`).join("")
           +`<div class="gn-foot"><span>${other?`<button class="sm ghost" data-sp="${esc(other)}">${t("Mark settled")}</button>`:""}</span><span>${curs.length===1?`Σ ${f(sumSame)} ${curs[0]}`:`≈ Σ ${f(sumBase)} ${S.base}`}${paid>0.005?` · ${t("after {0} already paid",f(paid)+" "+(curs.length===1?curs[0]:S.base))}`:""}</span></div></div>`}).join("")
       :`<div class="mute" style="padding:10px 0">${t("All settled")}</div>`)
       +`</div>`});
@@ -644,7 +661,7 @@ function renderGroup(){
   document.querySelectorAll("#bal [data-gp2]").forEach(b=>b.onclick=()=>{
     const m=mls.find(x=>x.dataset.gm===b.dataset.gp2);if(!m)return;
     b.setAttribute("aria-expanded",m.classList.toggle("on"))});
-  document.querySelectorAll("#bal [data-goto]").forEach(b=>b.onclick=()=>jumpMeal(b.dataset.goto));
+  document.querySelectorAll("#bal [data-goto]").forEach(b=>b.onclick=()=>mealSheet(b.dataset.goto));
   document.querySelectorAll("#bal [data-sp]").forEach(b=>b.onclick=()=>settlePerson(b.dataset.sp));
   const pm=$("planMore");if(pm)pm.onclick=()=>{const r=$("planRest");if(r)r.classList.remove("gn-hid");pm.remove()}}
 function settlePerson(nm){
@@ -660,7 +677,7 @@ function balances(){
   if(balMonth!=="all"&&!ms.includes(balMonth))balMonth="all";
   if(viewAs!=="Me"&&!S.people.some(p=>p.n===viewAs))viewAs="Me";
   const viewer=viewName();
-  $("balMode").innerHTML=`<button class="${balMode==="group"?"on":""}" data-bm="group">${t("Everyone")}</button><button class="${balMode==="me"?"on":""}" data-bm="me">${t("Vs me")}</button>`;
+  $("balMode").innerHTML=`<button class="${balMode==="me"?"on":""}" data-bm="me">${t("Vs me")}</button><button class="${balMode==="group"?"on":""}" data-bm="group">${t("Everyone")}</button>`;
   document.querySelectorAll("#balMode [data-bm]").forEach(b=>b.onclick=()=>{balMode=b.dataset.bm;localStorage.setItem("llBalMode",balMode);balances()});
   $("vaWrap").style.display=balMode==="group"?"none":"";
   $("balTitle").textContent=balMode==="group"||viewAs==="Me"?t("Balances (unsettled)")
@@ -950,7 +967,7 @@ $("addp").onclick=()=>{const n=$("newname").value.trim();
  document.querySelectorAll(".card").forEach((c,i)=>{c.classList.add("reveal");c.style.transitionDelay=Math.min(i,3)*70+"ms";io.observe(c)});
 })();
 (function(){
- const tt=$("totop"),shs=[$("sheet"),$("tagsheet"),$("placesheet"),$("presheet")];
+ const tt=$("totop"),shs=[$("sheet"),$("tagsheet"),$("placesheet"),$("presheet"),$("mealSheet")];
  const act=()=>shs.slice().reverse().find(x=>x.classList.contains("open"))||null;
  const upd=()=>{const a=act();tt.classList.toggle("show",(a?a.scrollTop:window.scrollY)>300)};
  addEventListener("scroll",upd,{passive:true});shs.forEach(x=>x.addEventListener("scroll",upd,{passive:true}));
@@ -1016,7 +1033,7 @@ function renderPrepaid(){
  $("preList").innerHTML=(list.length?`<div class="bo-sep"></div><div class="bo-grp">${t("History")}</div>`:"")+list.map(d=>`<div class="sw" data-w="176"><div class="acts"><button class="rn" data-pred="${d.id}">${RENI}${t("Edit")}</button><button class="dl" data-prdel="${d.id}">${XI}${t("Delete")}</button></div><div class="srow pcard" data-pe="${d.id}"><div class="pl"><div class="pnm">${esc(dn(d.p))}</div><div class="mute">${t(d.amt<0?"Refunded":"Received")} · ${esc(d.date||"–")}${d.note?" · "+esc(d.note):""}</div></div><div class="pcn${d.amt<0?" bo-red":""}">${d.amt<0?"−":"+"}${f(Math.abs(d.amt))} ${d.cur}</div></div></div>`).join("")||`<div class="mute" style="margin:14px 4px">${t("No prepaid yet. Add one above.")}</div>`}
 function openPrepaid(name){preFill();if(name&&[...$("prePerson").options].some(o=>o.value===name))$("prePerson").value=name;preReset();renderPrepaid();$("presheet").classList.add("open");$("presheet").scrollTop=0;document.body.classList.add("lock")}
 function closePrepaid(){$("presheet").classList.remove("open");document.body.classList.remove("lock");preEdit=null;render()}
-$("preOpen").onclick=()=>openPrepaid();$("preDone").onclick=closePrepaid;
+$("preOpen").onclick=()=>openPrepaid();$("preDone").onclick=closePrepaid;$("mealDone").onclick=closeMealSheet;
 $("baseGo").onclick=()=>{showTab("settings");$("ratesCard").classList.add("open");$("ratesH").setAttribute("aria-expanded","true")};
 $("prePerson").onchange=()=>{if(!preEdit)$("preCur").value=curOfPerson($("prePerson").value)};
 $("preCancel").onclick=()=>{preReset();renderPrepaid()};
@@ -1043,7 +1060,7 @@ $("presheet").addEventListener("click",e=>{
  if(c&&!c.closest(".sw.rv"))startPreEdit(+c.dataset.pe)});
 function startPreEdit(id){const x=S.pre.find(y=>y.id===id);if(!x)return;preEdit=x.id;preKind=x.amt<0?"out":"in";
  $("prePerson").value=x.p;$("preAmt").value=String(Math.abs(x.amt));$("preCur").value=x.cur;$("preDate").value=x.date||today();$("preNote").value=x.note;renderPrepaid();$("presheet").scrollTo({top:0,behavior:"smooth"})}
-const TSKIP="#balMode,#chips,#custom,#plist,#bal,#msg,#mine,#rates,#meals,#slist,#tlist,#plist2,#placeRC,#placeDD,#stagchips,#spre,#editBar,#formT,#add,#reset,#settle,#peopleEdit,#tagsOpen,#preOpen,#preSum,#preList,#preAdd,#prePerson,#preCur";
+const TSKIP="#balMode,#chips,#custom,#plist,#bal,#msg,#mine,#rates,#meals,#slist,#tlist,#plist2,#placeRC,#placeDD,#stagchips,#spre,#editBar,#formT,#add,#reset,#settle,#peopleEdit,#tagsOpen,#preOpen,#preSum,#preList,#preAdd,#prePerson,#preCur,#mealSheetT,#mealSheetBody";
 function trStatic(){
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),arr=[];let n;while(n=w.nextNode())arr.push(n);
  arr.forEach(n=>{const p=n.parentElement;if(!p||p.closest(TSKIP)||p.closest("script"))return;
@@ -1055,7 +1072,7 @@ function trStatic(){
  document.title=t("Lunch Ledger")}
 function applyLang(){document.documentElement.lang=LANG==="zh"?"zh-Hant":"en";
  document.querySelectorAll("#lg .lgb").forEach(b=>{const on=b.dataset.l===LANG;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
- trStatic();render();renderSheet(true);renderTagSheet();renderPlaceSheet();renderPrepaid();updEditUI();offState()}
+ trStatic();render();renderSheet(true);renderTagSheet();renderPlaceSheet();renderPrepaid();updEditUI();offState();if(MSID&&$("mealSheet").classList.contains("open"))mealSheet(MSID)}
 $("lg").addEventListener("click",e=>{const b=e.target.closest(".lgb");if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;localStorage.setItem("llLang",LANG);applyLang()});
 sel.add("Me");render();applyLang();showTab(activeTab);
 </script></body></html>
