@@ -96,9 +96,20 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 /* ---- everyone view (group nets + drill-down) ---- */
 #balMode{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:14px 0 2px}
 #balMode button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:700;font-size:15px;padding:0 8px;box-shadow:none}
+.bctrl #balMode button{font-size:14px;padding:0 6px}
 #balMode button.on{background:var(--acc);color:#111}
+.bctrl{display:flex;align-items:center;gap:8px;margin:12px 0 2px}
+.bctrl #balMode{flex:1 1 auto;margin:0;min-width:0}
+.bscope{flex:0 1 auto;width:auto;min-width:0;height:48px;font-size:14px;padding:0 8px;border-radius:12px}
+.vasel{display:flex;align-items:center;gap:10px;margin-top:10px}
+.vasel label{flex:0 0 auto;margin:0;font-size:13px;color:var(--mute)}
+.vasel select,.vasel input{flex:1;min-width:0}
+#mealsSeg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:10px 0 14px}
+#mealsSeg button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:700;font-size:15px;box-shadow:none;padding:0 8px}
+#mealsSeg button.on{background:var(--acc);color:#111}
 .gn-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 2px;font-size:13px}
-.gn-badge{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--acc);color:#111;border:1.5px solid var(--ob)}
+.gn-badge{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:color-mix(in srgb,var(--ink) 78%,transparent);border:1px solid color-mix(in srgb,var(--ink) 24%,transparent)}
+@media(prefers-color-scheme:dark){.gn-badge{color:color-mix(in srgb,var(--acc) 82%,var(--ink));border-color:color-mix(in srgb,var(--acc) 34%,transparent)}}
 .gn-badge.bad{background:var(--redbg);color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
 .gn-prow{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;border-top:1px solid var(--line);color:inherit;text-align:left;padding:15px 2px;height:auto;border-radius:0;cursor:pointer;box-shadow:none}
 .gn-prow:first-child{border-top:0}
@@ -108,9 +119,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .gn-chip{flex:0 0 auto;max-width:44%;font-weight:800;font-size:18px;letter-spacing:-.02em;padding:5px 10px;border-radius:12px;border:1.5px solid var(--ob);text-align:right;line-height:1.15;font-variant-numeric:tabular-nums}
 @media(max-width:370px){.gn-chip{font-size:15px;padding:4px 8px}.gn-sub{font-size:11px}.gn-ini{width:30px;height:30px;font-size:13px}}
 .gn-chip.up{background:var(--acc);color:#111}
-.gn-chip.dn{background:var(--redbg);color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.gn-chip.dn{background:var(--redbg);color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,transparent)}
+@media(prefers-color-scheme:dark){.gn-chip.dn{background:color-mix(in srgb,var(--red) 24%,var(--card2));color:color-mix(in srgb,var(--red) 45%,#fff);border-color:color-mix(in srgb,var(--red) 62%,transparent)}}
 .gn-chip.z{background:var(--card2);color:var(--mute);border-color:var(--line);font-size:14px}
 .gn-chev{flex:0 0 auto;color:var(--mute);font-size:14px;transition:transform .25s}
+.gn-prow:active,.gn-exp:active,.gn-mrow:active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.gn-empty{margin:18px 2px 4px;font-size:17px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.gn-note{margin:16px 2px 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.gn-more{display:block;width:auto;height:auto;margin:12px 0 0;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:14px;font-weight:700;box-shadow:none}
+.gn-hid{display:none}
 .gn-prow[aria-expanded=true] .gn-chev,.gn-exp[aria-expanded=true] .gn-chev{transform:rotate(90deg)}
 .gn-det{display:none;padding:2px 0 12px 46px}
 .gn-det.on{display:block}
@@ -137,8 +154,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .gn-set:first-of-type{border-top:0}
 .gn-set .w{flex:1;min-width:0;overflow-wrap:anywhere}
 .gn-set .ar{color:var(--mute)}
-.gn-set .v{flex:0 0 auto;font-weight:800;font-size:14px;background:var(--acc);color:#111;border:1.5px solid var(--ob);padding:4px 9px;border-radius:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
-details.meal.hit{border-color:var(--ob);box-shadow:0 0 0 3px var(--acc)}
+.gn-set .v{flex:0 0 auto;font-weight:800;font-size:14px;background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:4px 9px;border-radius:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+details.meal{transition:opacity .25s}.meal.done{opacity:.62}
+.meal.hit{border-color:var(--ob);box-shadow:0 0 0 3px var(--acc)}
 @media(prefers-reduced-motion:reduce){.gn-chev{transition:none}}
 .bo-lbl{margin:22px 0 12px;font-size:13px}.bo-big{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
 .bo-big span{background:var(--acc);color:#111;border-radius:12px;padding:2px 12px;display:inline-block}.bo-big.ok{font-size:26px}
@@ -238,19 +256,17 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <header class="top"><div class="tl"><div class="logo"><i></i>Lunch Ledger</div></div><div class="lg" id="lg" role="group" aria-label="Language"><button type="button" class="lgb on" data-l="en" lang="en">EN</button><button type="button" class="lgb" data-l="zh" lang="zh-Hant">中</button></div></header>
 
 <main>
-<section data-panel="balance"><div class="card"><h2 id="balTitle">Balances vs me (unsettled)</h2>
-<div id="balMode"></div>
-<div id="vaWrap"><label style="margin-top:6px">View as</label><select id="viewAs"></select></div>
-<label style="margin-top:10px">Showing</label><select id="balmonth"></select>
+<section data-panel="balance"><div class="card"><h2 id="balTitle">Balances (unsettled)</h2>
+<div class="bctrl"><div id="balMode"></div><select id="balmonth" class="bscope"></select></div>
+<div id="vaWrap" class="vasel"><label>View as</label><select id="viewAs"></select></div>
 <div id="bal"></div>
-<button class="ghost" id="preOpen" style="margin-top:14px">Prepaid</button>
-<div class="bo-sep"></div>
-<div class="row"><div><label>Base currency for rates</label><select id="base"></select></div>
-<div><label>Month filter (my spending)</label><input type="month" id="month"></div></div>
-<label>Message to copy</label><pre id="msg"></pre>
-<div class="row"><button id="copy">Copy text</button><button class="ghost" id="settle">Mark month settled</button></div></div>
-<div class="card"><h2>My lunch spending</h2><div id="mine"></div></div></section>
-<section data-panel="meals" hidden><div class="card"><h2>Meals</h2><div class="row" style="margin-bottom:8px"><button class="ghost" id="tabM">By month</button><button class="ghost" id="tabA">All</button></div><div id="meals"></div>
+</div>
+<div class="card" id="actCard"><h2>Share &amp; settle</h2>
+<label>Summary text</label><pre id="msg"></pre>
+<div class="row"><button id="copy">Copy</button><button class="ghost" id="settle">Mark month settled</button></div>
+<div class="row"><button class="ghost" id="preOpen">Prepaid</button><button class="ghost" id="baseGo">Currency &amp; rates</button></div></div>
+<div class="card"><h2>My lunch spending</h2><div class="vasel"><label>Month</label><input type="month" id="month"></div><div id="mine"></div></div></section>
+<section data-panel="meals" hidden><div class="card"><h2>Meals</h2><div id="mealsSeg"><button id="tabM">By month</button><button id="tabA">All</button></div><div id="meals"></div>
 </div></section>
 <section data-panel="settings" hidden><div class="card open" id="peopleCard"><h2 class="chd" id="peopleH" role="button" tabindex="0" aria-expanded="true" aria-controls="peopleBody">People<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></h2>
 <div class="cbody" id="peopleBody"><div>
@@ -262,7 +278,9 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <button class="ghost" id="peopleEdit" style="margin-top:12px">Edit &amp; reorder</button>
 </div></div></div>
 <div class="card" id="ratesCard"><h2 class="chd" id="ratesH" role="button" tabindex="0" aria-expanded="false" aria-controls="ratesBody">Exchange rates<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></h2>
-<div class="cbody" id="ratesBody"><div><div class="mute" style="margin-top:6px">1 unit of currency = ? MOP. Defaults are rough; edit to match your bank or card rate.</div>
+<div class="cbody" id="ratesBody"><div>
+<div class="vasel"><label>Amounts shown in</label><select id="base"></select></div>
+<div class="mute" style="margin-top:6px">1 unit of currency = ? MOP. Defaults are rough; edit to match your bank or card rate.</div>
 <div id="rates"></div></div></div></div>
 <div class="card"><h2>Backup</h2><div class="row" style="margin-top:8px"><button class="ghost" id="export">Export backup</button><button class="ghost" id="import">Import backup</button></div></div></section>
 </main>
@@ -290,7 +308,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 </div>
 <div id="custom"></div>
 <label>Note (optional)</label><input id="note" autocomplete="off">
-<div class="row" style="margin-top:18px;align-items:stretch"><button class="ghost danger" id="reset" style="flex:0 0 30%">Reset</button><button id="add">Add meal</button></div>
+<div class="row" style="margin-top:18px;align-items:stretch"><button class="ghost danger" id="reset" style="flex:0 0 30%">Clear form</button><button id="add">Add meal</button></div>
 </div></div>
 
 <div class="sheet" id="presheet"><div class="sheet-in"><div class="sheet-hd"><h1>Prepaid</h1><button id="preDone">Done</button></div>
@@ -308,7 +326,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <button class="tabbtn" type="button" data-tab="meals"><span class="tabin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/></svg><span>Meals</span></span></button>
 <button class="tabbtn" type="button" data-tab="settings"><span class="tabin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Settings</span></span></button>
 </div></nav></div>
-<footer class="ver"><span class="pill">v3.2 · <span>draft</span></span><span class="pill" id="offs" hidden></span></footer>
+<footer class="ver"><span class="pill">v3.3 · <span>draft</span></span><span class="pill" id="offs" hidden></span></footer>
 
 <div class="sheet" id="sheet"><div class="sheet-in"><div class="sheet-hd"><h1>People</h1><button id="sheetDone">Done</button></div>
 <div class="mute">Rename, reorder, or change currency. This order is also used in "Who shared it". Renaming updates your past meals too. Swipe a person left to delete.</div>
@@ -362,6 +380,7 @@ let activeTab=localStorage.getItem("llTab")||"balance";
 function showTab(name){activeTab=["balance","meals","settings"].includes(name)?name:"balance";localStorage.setItem("llTab",activeTab);
  document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==activeTab);
  document.querySelectorAll(".tabbtn").forEach(b=>b.classList.toggle("on",b.dataset.tab===activeTab));
+ const fb=$("fab");if(fb)fb.style.visibility=activeTab==="settings"?"hidden":"visible";
  window.scrollTo({top:0})}
 function openFormSheet(){$("formSheet").classList.add("open");document.body.classList.add("lock");$("formSheet").scrollTop=0}
 function closeFormSheet(){$("formSheet").classList.remove("open");document.body.classList.remove("lock")}
@@ -459,7 +478,7 @@ function freezePP(ms,only){ms.forEach(m=>{const c=ALLOC.cov[m.id];if(!c)return;f
 function settleSnap(ms){const bk=ms.map(m=>({id:m.id,s:m.settled,sp:m.sp?JSON.parse(JSON.stringify(m.sp)):undefined,pp:m.pp?JSON.parse(JSON.stringify(m.pp)):undefined}));
  return()=>{bk.forEach(b=>{const m=S.meals.find(x=>x.id===b.id);if(m){m.settled=b.s;if(b.sp===undefined)delete m.sp;else m.sp=b.sp;if(b.pp===undefined)delete m.pp;else m.pp=b.pp}});save();render();toast(t("Settle undone"),t("Back to how it was"))}}
 function renderMeals(){
-  $("tabM").style.opacity=mealView==="month"?1:.5;$("tabA").style.opacity=mealView==="all"?1:.5;
+  $("tabM").classList.toggle("on",mealView==="month");$("tabA").classList.toggle("on",mealView==="all");
   const list=[...S.meals].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
   let out="";
   if(!list.length)out=`<div class="mute">${t("No meals yet.")}</div>`;
@@ -519,7 +538,7 @@ function pairTerms(){
       if(m.sp&&m.sp[p])continue;
       const rem=Math.round(((sh[p]||0)-(cov[p]||0))*100)/100,
             e=T[p+"\u0001"+m.payer]||(T[p+"\u0001"+m.payer]={amt:{},ms:[]});
-      e.ms.push({id:m.id,date:m.date,place:m.place||t("Meal"),cur:m.cur,rem:rem,paid:cov[p]||0});
+      e.ms.push({id:m.id,date:m.date,place:m.place||t("Meal"),cur:m.cur,rem:rem,paid:cov[p]||0,tot:Math.round(m.amount*(1+(+m.tip||0)/100)*100)/100});
       if(Math.abs(rem)>0.005)e.amt[m.cur]=(e.amt[m.cur]||0)+rem;
     }});
   return T}
@@ -546,6 +565,17 @@ function settlePlan(net,who){
     if(dr[i].v<0.005)i++;if(cr[j].v<0.005)j++}
   return r}
 function gname(n){return n==="Me"?(S.meName||t("Me")):dn(n)}
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function mname(k){const a=String(k).split("-");return a.length<2?k:(LANG==="zh"?a[0]+"年"+(+a[1])+"月":MN[(+a[1])-1]+" "+a[0])}
+Object.assign(Z,{"Balances (unsettled)":"結餘（未結清）","Balances vs me (unsettled)":"結餘（未結清）","Share & settle":"分享與結清",
+ "Summary text":"結餘摘要","Currency & rates":"貨幣與匯率","Amounts shown in":"金額顯示貨幣","Base currency for rates":"金額顯示貨幣",
+ "Month":"月份","Balanced":"結餘平衡","{0} unsettled meal":"{0} 餐未結清","{0} unsettled meals":"{0} 餐未結清",
+ "Owed {0}":"應收 {0}","You owe {0}":"你欠 {0}","Owed by {0}":"應收自 {0}","Owes {0}":"欠款給 {0}","+{0} more":"+{0} 位",
+ "bill {0}":"帳單 {0}","All open months":"全部未結清","Mark settled":"標記結清","Show all {0} moves":"顯示全部 {0} 步","Nothing unsettled here.":"這裡沒有未結清的款項。",
+ "Nothing unsettled. Your ledger is clean.":"目前沒有未結清的款項。","No meals yet. Tap + to add your first lunch.":"還沒有用餐記錄。點右下角的 + 加第一餐。",
+ "Clear form":"清空表單","Reset":"清空表單","Add a person":"新增朋友","Who shared it (tap)":"分攤人（點選）","Me (my view)":"我",
+ "Balances for {0} (unsettled)":"{0} 的結餘（未結清）","Manage tags ({0})":"管理標籤（{0}）","Prepaid ({0})":"預付款（{0}）",
+ "Edit & reorder ({0})":"編輯及排序（{0}）","Rename, reorder, or change currency. This order is also used in \"Who shared it\". Renaming updates your past meals too. Swipe a person left to delete.":"重新命名、排序或更改貨幣。此順序亦會用於「分攤人」。重新命名會同時更新過往用餐記錄。向左滑動可刪除朋友。"});
 function jumpMeal(id){
   showTab("meals");renderMeals();
   const find=()=>document.querySelector('details.meal[data-mid="'+id+'"]'),
@@ -563,34 +593,46 @@ function renderGroup(){
   const meVs=(()=>{const r=balanceRows(personBalance(me),gname(me));
     return {owe:Math.round(r.owe.reduce((a,x)=>a+x.b,0)*100)/100,iow:Math.round(r.iow.reduce((a,x)=>a+x.b,0)*100)/100}})();
   const nMeal=S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)).length;
-  const nm=v=>{const l=v.map(gname);return l.slice(0,3).join(", ")+(l.length>3?" "+t("+{0} more",l.length-3):"")};
-  let h=`<div class="gn-strip"><span class="gn-badge${Math.abs(g.sum)<0.02?"":" bad"}">${Math.abs(g.sum)<0.02?t("Nets to zero"):t("Check the rates")}</span><span class="mute">${t("{0} with open balances",shown.length)} · ${nMeal===1?t("{0} meal",nMeal):t("{0} meals",nMeal)}</span></div>`;
-  if(!rows.length)h+=`<div class="bo-big ok" style="margin-top:14px">${t("All settled 🎉")}</div>`;
+  const nm=v=>{const l=v.map(gname);return l.slice(0,2).join(", ")+(l.length>2?" "+t("+{0} more",l.length-2):"")};
+  const ini={};{const cnt={},tk=new Set();
+    rows.forEach(p=>{const a=(gname(p).trim()||"?").slice(0,1).toUpperCase();cnt[a]=(cnt[a]||0)+1});
+    rows.forEach(p=>{const u=(gname(p).trim()||"?").toUpperCase();let a=u.slice(0,1);
+      if(cnt[a]>1&&u.length>1)a=u.slice(0,2);
+      if(tk.has(a)&&u.length>2)a=u.slice(0,1)+u.slice(-1);
+      tk.add(a);ini[p]=a})}
+  const anyUn=S.meals.some(m=>!m.settled);
+  let h=`<div class="gn-strip">`+(nMeal?`<span class="gn-badge${Math.abs(g.sum)<0.02?"":" bad"}">${Math.abs(g.sum)<0.02?t("Balanced"):t("Check the rates")}</span><span class="mute">${t("{0} with open balances",shown.length)} · ${nMeal===1?t("{0} unsettled meal",1):t("{0} unsettled meals",nMeal)}</span>`:`<span class="mute">${t("Nothing unsettled here.")}</span>`)+`</div>`;
+  if(!rows.length)h+=`<div class="gn-empty">${anyUn?t("All settled 🎉"):S.meals.length?t("Nothing unsettled. Your ledger is clean."):t("No meals yet. Tap + to add your first lunch.")}</div>`;
   rows.forEach(p=>{
     const pos=g.net[p]>0.005,neg=g.net[p]<-0.005,pc=curOfPerson(p),
           v=Math.abs(conv(g.net[p],"MOP",pc)),
           owed=g.pairs.filter(e=>e.b===p).map(e=>e.a),owes=g.pairs.filter(e=>e.a===p).map(e=>e.b),
-          meParts=[meVs.owe>0.005?t("{0} owed to you",f(meVs.owe)+" "+S.base):"",meVs.iow>0.005?t("{0} you owe",f(meVs.iow)+" "+S.base):""].filter(Boolean),
-          sub=p===me?(meParts.join(" · ")||t("All settled"))
-            :(pos?t("Owed by: {0}",nm(owed)):neg?t("Owes: {0}",nm(owes)):t("All settled")),
+          meParts=[meVs.owe>0.005?t("Owed {0}",f(meVs.owe)):"",meVs.iow>0.005?t("You owe {0}",f(meVs.iow)):""].filter(Boolean),
+          sub=p===me?((meParts.join(" · ")||t("All settled"))+(meParts.length?" "+S.base:""))
+            :(pos?t("Owed by {0}",nm(owed)):neg?t("Owes {0}",nm(owes)):t("All settled")),
           mineP=g.pairs.filter(e=>e.a===p||e.b===p).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v));
-    h+=`<button class="gn-prow" data-gp="${esc(p)}" aria-expanded="false"><span class="gn-ini">${esc(gname(p).slice(0,1).toUpperCase())}</span><span style="flex:1;min-width:0"><span class="gn-nm">${esc(gname(p))}</span><span class="gn-sub">${sub}</span></span><span class="gn-chip ${pos?"up":neg?"dn":"z"}">${f(v)} ${cl(pc)}</span><span class="gn-chev">›</span></button>`;
+    h+=`<button class="gn-prow" data-gp="${esc(p)}" aria-expanded="false"><span class="gn-ini">${esc(ini[p])}</span><span style="flex:1;min-width:0"><span class="gn-nm">${esc(gname(p))}</span><span class="gn-sub">${sub}</span></span><span class="gn-chip ${pos?"up":neg?"dn":"z"}">${f(v)} ${pc}</span><span class="gn-chev">›</span></button>`;
     h+=`<div class="gn-det" data-gd="${esc(p)}">`+(mineP.length?mineP.map(e=>{
         const cc=curOfPerson(e.b),vv=conv(e.v,"MOP",cc),curs=[...new Set(e.ms.map(x=>x.cur))],
               sumSame=Math.round(e.ms.reduce((a,x)=>a+x.rem,0)*100)/100,
               sumBase=Math.round(e.ms.reduce((a,x)=>a+conv(x.rem,x.cur,"MOP"),0)*100)/100,
               paid=Math.round(e.ms.reduce((a,x)=>a+x.paid,0)*100)/100,
               key=esc(e.a)+"|~|"+esc(e.b),other=(e.a===me||e.b===me)?(e.a===me?e.b:e.a):"";
-        return `<div class="gn-row2"><button class="gn-exp" data-gp2="${key}" aria-expanded="false"><span class="gn-t2">${esc(gname(e.a))} → ${esc(gname(e.b))}</span>${e.ms.length>1?`<span class="gn-n2">${t("{0} meals",e.ms.length)}</span>`:""}<span class="gn-v2">${f(vv)} ${cl(cc)}</span><span class="gn-chev">›</span></button></div>`
+        return `<div class="gn-row2"><button class="gn-exp" data-gp2="${key}" aria-expanded="false"><span class="gn-t2">${esc(gname(e.a))} → ${esc(gname(e.b))}</span>${e.ms.length>1?`<span class="gn-n2">${t("{0} meals",e.ms.length)}</span>`:""}<span class="gn-v2">${f(vv)} ${cc}</span><span class="gn-chev">›</span></button></div>`
           +`<div class="gn-mlist" data-gm="${key}">`
-          +e.ms.map(m=>`<button class="gn-mrow${Math.abs(m.rem)<0.005?" done":""}" data-goto="${m.id}"><span class="gn-ml"><span class="gn-mpl">${esc(m.place)}</span><span class="gn-mdate">${esc(m.date)} ${esc(wkd(m.date))}${m.paid>0.005?` · <span class="gn-tag">${t("paid {0}",f(m.paid)+" "+cl(m.cur))}</span>`:""}</span></span><b>${f(Math.abs(m.rem))} ${cl(m.cur)}</b><span class="gn-go">↗</span></button>`).join("")
-          +`<div class="gn-foot"><span>${other?`<button class="sm ghost" data-sp="${esc(other)}">${t("Settled")}</button>`:""}</span><span>${curs.length===1?`Σ ${f(sumSame)} ${cl(curs[0])}`:`≈ Σ ${f(sumBase)} ${cl(S.base)}`}${paid>0.005?` · ${t("after {0} already paid",f(paid)+" "+cl(curs.length===1?curs[0]:S.base))}`:""}</span></div></div>`}).join("")
+          +e.ms.map(m=>`<button class="gn-mrow${Math.abs(m.rem)<0.005?" done":""}" data-goto="${m.id}"><span class="gn-ml"><span class="gn-mpl">${esc(m.place)}</span><span class="gn-mdate">${esc(m.date)} ${esc(wkd(m.date))}${m.tot>0.005?` · ${t("bill {0}",f(m.tot)+" "+m.cur)}`:""}${m.paid>0.005?` · <span class="gn-tag">${t("paid {0}",f(m.paid)+" "+cl(m.cur))}</span>`:""}</span></span><b>${f(Math.abs(m.rem))} ${m.cur}</b><span class="gn-go">↗</span></button>`).join("")
+          +`<div class="gn-foot"><span>${other?`<button class="sm ghost" data-sp="${esc(other)}">${t("Mark settled")}</button>`:""}</span><span>${curs.length===1?`Σ ${f(sumSame)} ${curs[0]}`:`≈ Σ ${f(sumBase)} ${S.base}`}${paid>0.005?` · ${t("after {0} already paid",f(paid)+" "+(curs.length===1?curs[0]:S.base))}`:""}</span></div></div>`}).join("")
       :`<div class="mute" style="padding:10px 0">${t("All settled")}</div>`)
       +`</div>`});
-  if(plan.length)
-    h+=`<div class="gn-hd">${t("Fastest way to settle")}</div>`+plan.map(x=>`<div class="gn-set"><span class="w">${esc(gname(x.from))} <span class="ar">→</span> ${esc(gname(x.to))}</span><span class="v">${f(x.v)} ${cl(S.base)}</span></div>`).join("");
+  const mv=x=>`<div class="gn-set"><span class="w">${esc(gname(x.from))} <span class="ar">→</span> ${esc(gname(x.to))}</span><span class="v">${f(x.v)} ${S.base}</span></div>`,
+        credit=g.who.filter(n=>((ALLOC.pool||{})[n]||0)>0.005);
+  if(plan.length){
+    const toMove=Math.round(plan.reduce((a,x)=>a+x.v,0)*100)/100,head=plan.slice(0,3),rest=plan.slice(3);
+    h+=`<div class="gn-hd">${t("Fastest way to settle")} · ${f(toMove)} ${S.base}</div>`+head.map(mv).join("")
+     +(rest.length?`<div class="gn-hid" id="planRest">${rest.map(mv).join("")}</div><button class="gn-more" id="planMore">${t("Show all {0} moves",plan.length)}</button>`:"")}
+  if(credit.length)h+=`<div class="gn-note">${t("Prepaid left")} · `+credit.map(n=>`${gname(n)} ${f(conv(ALLOC.pool[n],"MOP",curOfPerson(n)))} ${curOfPerson(n)}`).join(", ")+"</div>";
   $("bal").innerHTML=h;
-  $("msg").textContent=[t("Everyone's balances – {0}",balMonth==="all"?t("all unsettled"):balMonth),
+  $("msg").textContent=[t("Everyone's balances – {0}",balMonth==="all"?t("all unsettled"):mname(balMonth)),
     ...rows.map(p=>`${gname(p)} ${g.net[p]>=0?"+":"-"} ${f(Math.abs(conv(g.net[p],"MOP",S.base)))} ${S.base}`),
     "",t("Fastest way to settle"),
     ...(plan.length?plan.map(x=>`${gname(x.from)} → ${gname(x.to)} ${f(x.v)} ${S.base}`):[t("All settled")])].join("\n");
@@ -603,7 +645,8 @@ function renderGroup(){
     const m=mls.find(x=>x.dataset.gm===b.dataset.gp2);if(!m)return;
     b.setAttribute("aria-expanded",m.classList.toggle("on"))});
   document.querySelectorAll("#bal [data-goto]").forEach(b=>b.onclick=()=>jumpMeal(b.dataset.goto));
-  document.querySelectorAll("#bal [data-sp]").forEach(b=>b.onclick=()=>settlePerson(b.dataset.sp))}
+  document.querySelectorAll("#bal [data-sp]").forEach(b=>b.onclick=()=>settlePerson(b.dataset.sp));
+  const pm=$("planMore");if(pm)pm.onclick=()=>{const r=$("planRest");if(r)r.classList.remove("gn-hid");pm.remove()}}
 function settlePerson(nm){
   const lab=balMonth==="all"?t("all unsettled months"):balMonth;
   if(!confirm(t("Mark {0} as paid for {1}?",nm,lab)))return;
@@ -620,16 +663,18 @@ function balances(){
   $("balMode").innerHTML=`<button class="${balMode==="group"?"on":""}" data-bm="group">${t("Everyone")}</button><button class="${balMode==="me"?"on":""}" data-bm="me">${t("Vs me")}</button>`;
   document.querySelectorAll("#balMode [data-bm]").forEach(b=>b.onclick=()=>{balMode=b.dataset.bm;localStorage.setItem("llBalMode",balMode);balances()});
   $("vaWrap").style.display=balMode==="group"?"none":"";
-  $("balTitle").textContent=balMode==="group"?t("Everyone's balances (unsettled)")
-    :viewAs==="Me"?t("Balances vs me (unsettled)"):t("Balances for {0} (unsettled)",viewer);
-  $("viewAs").innerHTML=`<option value="Me"${viewAs==="Me"?" selected":""}>${t("Me (my view)")}</option>`+S.people.filter(p=>p.n!=="Me").map(p=>`<option value="${esc(p.n)}"${viewAs===p.n?" selected":""}>${esc(dn(p.n))}</option>`).join("");
+  $("balTitle").textContent=balMode==="group"||viewAs==="Me"?t("Balances (unsettled)")
+    :t("Balances for {0} (unsettled)",viewer);
+  $("viewAs").innerHTML=`<option value="Me"${viewAs==="Me"?" selected":""}>${t("Me")}</option>`+S.people.filter(p=>p.n!=="Me").map(p=>`<option value="${esc(p.n)}"${viewAs===p.n?" selected":""}>${esc(dn(p.n))}</option>`).join("");
   $("viewAs").onchange=()=>{viewAs=$("viewAs").value;localStorage.setItem("llViewAs",viewAs);balances()};
-  $("balmonth").innerHTML=`<option value="all">${t("All unsettled months")}</option>`+ms.map(k=>`<option value="${k}"${k===balMonth?" selected":""}>${k}</option>`).join("");
+  $("balmonth").innerHTML=`<option value="all">${t("All open months")}</option>`+ms.map(k=>`<option value="${k}"${k===balMonth?" selected":""}>${mname(k)}</option>`).join("");
   $("balmonth").onchange=()=>{balMonth=$("balmonth").value;balances()};
   $("settle").textContent=balMonth==="all"?t("Mark all settled"):t("Mark {0} settled",balMonth);
   const ro=viewAs!=="Me";
   $("settle").style.display=ro?"none":"";
   $("settle").disabled=ro;
+  const openAny=S.meals.some(m=>!m.settled)||Object.keys(ALLOC.pool||{}).some(k=>ALLOC.pool[k]>0.005);
+  $("actCard").style.display=openAny?"":"none";
   if(balMode==="group"){renderGroup();return}
   const pair=personBalance(viewAs),{owe,iow}=balanceRows(pair,viewer);
   const msg=[viewAs==="Me"?t("Lunch balances – {0}",balMonth==="all"?t("all unsettled"):balMonth):t("Lunch balances for {0} – {1}",viewer,balMonth==="all"?t("all unsettled"):balMonth)];
@@ -648,7 +693,7 @@ function balances(){
    : (poolMOP(viewAs)>0.005?[{n:viewer,c:curOfPerson(viewAs),v:conv(poolMOP(viewAs),"MOP",curOfPerson(viewAs)),b:conv(poolMOP(viewAs),"MOP",S.base),own:true}]:[]);
   cr.forEach(x=>msg.push(t("{0} has {1} {2} prepaid left",x.n,f(x.v),x.c)));
   const tot=owe.reduce((a,x)=>a+x.b,0),io=iow.reduce((a,x)=>a+x.b,0),any=owe.length||iow.length;
-  const row=(x,neg)=>`<div class="bo-row"><div class="bo-nm">${esc(x.n)}</div><div class="bo-a"><div${neg?' class="bo-red"':""}>${f(x.v)} ${x.c}</div>${x.c!==S.base?`<div class="mute">${f(x.b)} ${S.base}</div>`:""}</div>${ro?"":`<button class="sm ghost" data-sp="${esc(x.n)}">${t("Settled")}</button>`}</div>`;
+  const row=(x,neg)=>`<div class="bo-row"><div class="bo-nm">${esc(x.n)}</div><div class="bo-a"><div${neg?' class="bo-red"':""}>${f(x.v)} ${x.c}</div>${x.c!==S.base?`<div class="mute">${f(x.b)} ${S.base}</div>`:""}</div>${ro?"":`<button class="sm ghost" data-sp="${esc(x.n)}">${t("Mark settled")}</button>`}</div>`;
   const sp=s=>`<span class="preserve">${esc(s)}</span>`;
   const owedLabel=viewAs==="Me"?t("People owe me"):t("People owe {0}",sp(viewer));
   const oweLabel=viewAs==="Me"?t("I owe"):t("Owes others");
@@ -658,7 +703,7 @@ function balances(){
    :(owe.length?`<div class="bo-lbl mute">${owedLabel}</div><div class="bo-big"><span>${f(tot)} ${S.base}</span></div><div class="bo-sub mute">${t("from {0}",pp(owe.length))}</div><div class="bo-list">${owe.map(x=>row(x,false)).join("")}</div>`
     :`<div class="bo-lbl mute">${owedLabel}</div><div class="bo-big ok">${esc(emptyOwe)}</div>`)
    +(iow.length?`<div class="bo-grp sec">${oweLabel} · <span class="bo-red">${f(io)} ${S.base}</span></div>${iow.map(x=>row(x,true)).join("")}`:""))
-   +(cr.length?`<div class="bo-grp sec">${t("Prepaid left")} · <span class="bo-ok">${f(cr.reduce((a,x)=>a+x.b,0))} ${S.base}</span></div>${cr.map(x=>`<div class="bo-row"><div class="bo-nm">${esc(x.n)}</div><div class="bo-a"><div>${t("{0} left",f(x.v)+" "+x.c)}</div>${x.c!==S.base?`<div class="mute">${f(x.b)} ${S.base}</div>`:""}</div>${x.own?"":`<button class="sm ghost" data-pre="${esc(x.n)}">${t("+ Prepaid")}</button>`}</div>`).join("")}`:"");
+   +(cr.length?`<div class="bo-grp sec">${t("Prepaid left")} · <span class="bo-ok">${f(cr.reduce((a,x)=>a+x.b,0))} ${S.base}</span></div>${cr.map(x=>`<div class="bo-row"><div class="bo-nm">${esc(x.n)}</div><div class="bo-a"><div>${t("{0} left",f(x.v)+" "+x.c)}</div>${x.c!==S.base?`<div class="mute">${f(x.b)} ${S.base}</div>`:""}</div>${x.own?"":`<button class="sm ghost" data-pre="${esc(x.n)}">${t("Add prepaid")}</button>`}</div>`).join("")}`:"");
   $("msg").textContent=(any||cr.length)?msg.join("\n"):t("Nothing outstanding for {0}.",viewer);
   document.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>openPrepaid(b.dataset.pre));
   document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>settlePerson(b.dataset.sp));
@@ -692,7 +737,7 @@ $("add").onclick=()=>{
 
 function fillBlank(){$("date").value=today();$("place").value="";$("amount").value="";$("cur").value="MOP";$("tip").value="0";$("payer").value="Me";$("mode").value="equal";$("note").value="";sel=new Set(["Me"]);cust={};$("afName").value=""}
 function updEditUI(){const m=editId?S.meals.find(x=>x.id===editId):null,bar=$("editBar");
- $("formCard").classList.toggle("editing",!!m);$("formT").textContent=m?t("Edit meal"):t("New meal");$("add").textContent=m?t("Save changes"):t("Add meal");$("reset").textContent=m?t("Cancel"):t("Reset");
+ $("formCard").classList.toggle("editing",!!m);$("formT").textContent=m?t("Edit meal"):t("New meal");$("add").textContent=m?t("Save changes"):t("Add meal");$("reset").textContent=m?t("Cancel"):t("Clear form");
  bar.hidden=!m;if(m){const st=m.settled||(m.sp&&Object.values(m.sp).some(Boolean));bar.innerHTML=esc(t("Editing"))+" <b>"+esc(m.place||t("Meal"))+"</b> · "+esc(m.date)+(st?'<div class="warn">'+esc(t("This meal is already marked paid. Saving can change what people owe."))+'</div>':"")}}
 function startEdit(id){const m=S.meals.find(x=>x.id===id);if(!m)return;
  if(editId&&editId!==id){if(!confirm(t("Drop your current edit and edit this meal instead?")))return}
@@ -781,7 +826,7 @@ $("afAdd").onclick=()=>{const n=$("afName").value.trim();
   if(meTaken(n)||S.people.some(p=>p.n.toLowerCase()===n.toLowerCase()))return alert(t("That name is already used."));
   S.people.push({n,c:$("afCur").value});save();render();sel.add(n);renderForm();
   $("afName").value="";$("afCur").value="MOP"};
-$("copy").onclick=()=>{navigator.clipboard.writeText($("msg").textContent);$("copy").textContent=t("Copied ✓");setTimeout(()=>$("copy").textContent=t("Copy text"),1200)};
+$("copy").onclick=()=>{navigator.clipboard.writeText($("msg").textContent);$("copy").textContent=t("Copied ✓");setTimeout(()=>$("copy").textContent=t("Copy"),1200)};
 $("settle").onclick=()=>{const lab=balMonth==="all"?t("all unsettled meals"):balMonth;if(confirm(t("Mark {0} as settled?",lab))){const ms=S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)),undo=settleSnap(ms);freezePP(ms);ms.forEach(m=>m.settled=true);save();render();if(ms.length)toast(t("Marked as settled"),(balMonth==="all"?t("All unsettled months"):balMonth)+" · "+t("{0} meals",ms.length),undo)}};
 $("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="lunch-ledger-backup.json";a.click()};
 $("import").onclick=()=>{const i=document.createElement("input");i.type="file";i.onchange=()=>i.files[0].text().then(t=>{S=JSON.parse(t);S.rates={...DEF_RATES,...(S.rates||{})};fixTags();save();render()});i.click()};
@@ -892,7 +937,7 @@ $("addp").onclick=()=>{const n=$("newname").value.trim();
   if(meTaken(n)||S.people.some(p=>p.n.toLowerCase()===n.toLowerCase()))return alert(t("That name is already used."));
   S.people.push({n,c:$("newcur").value});$("newname").value="";save();render()};
 (function(){
- document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||b.classList.contains("segb")||b.closest(".lg")||b.closest(".tabbtn")||b.disabled)return;
+ document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||b.classList.contains("segb")||b.closest(".lg")||b.closest(".tabbtn")||b.disabled||b.classList.contains("gn-prow")||b.classList.contains("gn-exp")||b.classList.contains("gn-mrow"))return;
   const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),el=document.createElement("span");
   el.className="ripple";el.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";
   b.appendChild(el);setTimeout(()=>el.remove(),600)});
@@ -972,6 +1017,7 @@ function renderPrepaid(){
 function openPrepaid(name){preFill();if(name&&[...$("prePerson").options].some(o=>o.value===name))$("prePerson").value=name;preReset();renderPrepaid();$("presheet").classList.add("open");$("presheet").scrollTop=0;document.body.classList.add("lock")}
 function closePrepaid(){$("presheet").classList.remove("open");document.body.classList.remove("lock");preEdit=null;render()}
 $("preOpen").onclick=()=>openPrepaid();$("preDone").onclick=closePrepaid;
+$("baseGo").onclick=()=>{showTab("settings");$("ratesCard").classList.add("open");$("ratesH").setAttribute("aria-expanded","true")};
 $("prePerson").onchange=()=>{if(!preEdit)$("preCur").value=curOfPerson($("prePerson").value)};
 $("preCancel").onclick=()=>{preReset();renderPrepaid()};
 $("preAmt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("preAdd").click()}});
