@@ -655,11 +655,11 @@ function renderGroup(){
     ...(plan.length?plan.map(x=>`${gname(x.from)} → ${gname(x.to)} ${f(x.v)} ${S.base}`):[t("All settled")])].join("\n");
   const dets=[...document.querySelectorAll("#bal .gn-det")];
   document.querySelectorAll("#bal [data-gp]").forEach(b=>b.onclick=()=>{
-    const d=dets.find(x=>x.dataset.gd===b.dataset.gp);if(!d)return;
+    const nx=b.nextElementSibling,d=(nx&&nx.dataset&&nx.dataset.gd===b.dataset.gp)?nx:dets.find(x=>x.dataset.gd===b.dataset.gp);if(!d)return;
     b.setAttribute("aria-expanded",d.classList.toggle("on"))});
   const mls=[...document.querySelectorAll("#bal .gn-mlist")];
   document.querySelectorAll("#bal [data-gp2]").forEach(b=>b.onclick=()=>{
-    const m=mls.find(x=>x.dataset.gm===b.dataset.gp2);if(!m)return;
+    const box=b.closest(".gn-det"),k2=b.dataset.gp2,m=(box?[...box.querySelectorAll(".gn-mlist")].find(x=>x.dataset.gm===k2):null)||mls.find(x=>x.dataset.gm===k2);if(!m)return;
     b.setAttribute("aria-expanded",m.classList.toggle("on"))});
   document.querySelectorAll("#bal [data-goto]").forEach(b=>b.onclick=()=>mealSheet(b.dataset.goto));
   document.querySelectorAll("#bal [data-sp]").forEach(b=>b.onclick=()=>settlePerson(b.dataset.sp));
