@@ -134,20 +134,21 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;t
 .gn-prow[aria-expanded=true] .gn-chev,.gn-exp[aria-expanded=true] .gn-chev{transform:rotate(90deg)}
 .gn-det{display:none;padding:2px 0 12px 2px}
 .gn-det.on{display:block}
-.gn-row2{display:flex;align-items:center;gap:10px;width:100%;border-top:1px dashed var(--line);padding:0}
+.gn-row2{display:flex;align-items:center;gap:10px;width:100%;border-top:1px dashed var(--line);padding:0 0 0 12px}
 .gn-row2:first-child{border-top:0}
 .gn-exp{flex:1;min-width:0;width:auto;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:inherit;text-align:left;padding:12px 0;height:auto;border-radius:0;box-shadow:none}
 .gn-t2{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gn-n2{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 8px;white-space:nowrap}
 .gn-v2{flex:0 0 auto;font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.gn-mlist{display:none;padding:0 0 10px 6px}
+.gn-mlist{display:none;padding:0 0 10px 26px}
 .gn-mlist.on{display:block}
 .gn-mrow{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;border-top:1px dotted var(--line);color:inherit;text-align:left;padding:11px 0;height:auto;border-radius:0;cursor:pointer;box-shadow:none}
 .gn-ml{flex:1;min-width:0}
-.gn-mpl{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.gn-mpl{display:block;font-weight:500;font-size:14px;overflow-wrap:anywhere}
 .gn-mdate{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .gn-tag{font-weight:700;border:1px solid var(--line);border-radius:99px;padding:1px 6px}
-.gn-mrow b{flex:0 0 auto;font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gn-mrow b{flex:0 0 auto;font-weight:700;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.94}
+@media(max-width:370px){.gn-row2{padding-left:8px}.gn-mlist{padding-left:18px}.gn-foot{flex-wrap:wrap;gap:6px}.gn-n2{font-size:10.5px;padding:3px 6px}}
 .gn-mrow.done b{color:var(--mute);font-weight:700}
 .gn-go{flex:0 0 auto;color:var(--mute);font-size:13px}
 .ms-meta{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font-size:14px;color:var(--mute)}
@@ -334,7 +335,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <button class="tabbtn" type="button" data-tab="meals"><span class="tabin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/></svg><span>Meals</span></span></button>
 <button class="tabbtn" type="button" data-tab="settings"><span class="tabin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Settings</span></span></button>
 </div></nav></div>
-<footer class="ver"><span class="pill">v3.3 · <span>draft</span></span><span class="pill" id="offs" hidden></span></footer>
+<footer class="ver"><span class="pill">v3.4 · <span>draft</span></span><span class="pill" id="offs" hidden></span></footer>
 
 <div class="sheet" id="sheet"><div class="sheet-in"><div class="sheet-hd"><h1>People</h1><button id="sheetDone">Done</button></div>
 <div class="mute">Rename, reorder, or change currency. This order is also used in "Who shared it". Renaming updates your past meals too. Swipe a person left to delete.</div>
@@ -540,7 +541,7 @@ function balanceRows(pair,viewer){
 /* ---- everyone: group nets, pairwise drill-down, the lunches behind each pair ---- */
 function pairTerms(){
   const T={};
-  S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)).forEach(m=>{
+  S.meals.filter(m=>!m.settled&&(balMonth==="all"||m.date.slice(0,7)===balMonth)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id).forEach(m=>{
     const sh=shares(m),cov=ALLOC.cov[m.id]||{};
     for(const p in sh){
       if(p===m.payer)continue;
